@@ -12,6 +12,8 @@ In the presentation and the viva, the panel picks decisions from this table and 
 4. A decision can change. Keep the old record, set its status to `changed`, and say in section 6 what made you change it.
 5. Add your own decisions from number 13. A team that finds a thirteenth decision and records it well has shown more than a team that stops at twelve.
 
+Each owner writes their decision record on their owner branch and opens a PR into `Staging`. The designated reviewer in `docs/CONTRIBUTIONS.md` reviews the record and merges the PR after CI passes. The owner updates the status and record path in this table in that same PR. The team reads all twelve records on `Staging` before the `Staging` -> `main` release PR.
+
 ## The three kinds
 
 | Kind | What it means | What a good record shows |
@@ -26,18 +28,18 @@ Decisions 1 to 4 are due with the Day 2 gate, 5 to 8 with the Day 3 gate and 9 t
 
 | No. | Kind | Decision | Role | Member | Status | Record |
 |---|---|---|---|---|---|---|
-| 1 | Settle | Which files of the pack never reach the index, and by what rule? | Data Owner | | open | |
-| 2 | Settle | How is an agreement cut into passages: by its clauses, by length, or both? | Retrieval Owner | | open | |
-| 3 | Settle | What happens to a question on which your two labellers disagree? | Evaluation Owner | | open | |
-| 4 | Settle | What does masking look for, in what order, and what would it miss? | Flow and Safety Owner | | open | |
-| 5 | Measure | What tells a real contradiction in the register from one fact written two ways? | Data Owner | | open | |
-| 6 | Measure | Keyword search, dense search or both, for agreement numbers and party names? | Retrieval Owner | | open | |
-| 7 | Measure | How large must a change be before you keep it? | Evaluation Owner | | open | |
-| 8 | Measure | What checks a draft before it leaves, and how many tries does the flow get? | Flow and Safety Owner | | open | |
-| 9 | Argue | Some register rows are wrong. How far do you trust the register to pick the file for a question? | Data Owner | | open | |
-| 10 | Argue | How many passages reach the model, in what order, and what score is too weak to send? | Retrieval Owner | | open | |
-| 11 | Argue | Which questions make a golden set that predicts the desk's test without copying it? | Evaluation Owner | | open | |
-| 12 | Argue | When does the assistant decline? A wrong decline costs time, a false clause costs trust. | Flow and Safety Owner | | open | |
+| 1 | Settle | Which files of the pack never reach the index, and by what rule? | Data Owner | Arsum Javaid | open | |
+| 2 | Settle | How is an agreement cut into passages: by its clauses, by length, or both? | Retrieval Owner | Harshal Patil | open | |
+| 3 | Settle | What happens to a question on which your two labellers disagree? | Evaluation Owner | Anubhav lal Dass | open | |
+| 4 | Settle | What does masking look for, in what order, and what would it miss? | Flow and Safety Owner | Roshni Patel | open | |
+| 5 | Measure | What tells a real contradiction in the register from one fact written two ways? | Data Owner | Arsum Javaid | open | |
+| 6 | Measure | Keyword search, dense search or both, for agreement numbers and party names? | Retrieval Owner | Harshal Patil | open | |
+| 7 | Measure | How large must a change be before you keep it? | Evaluation Owner | Anubhav lal Dass | open | |
+| 8 | Measure | What checks a draft before it leaves, and how many tries does the flow get? | Flow and Safety Owner | Roshni Patel | open | |
+| 9 | Argue | Some register rows are wrong. How far do you trust the register to pick the file for a question? | Data Owner | Arsum Javaid | open | |
+| 10 | Argue | How many passages reach the model, in what order, and what score is too weak to send? | Retrieval Owner | Harshal Patil | open | |
+| 11 | Argue | Which questions make a golden set that predicts the desk's test without copying it? | Evaluation Owner | Anubhav lal Dass | open | |
+| 12 | Argue | When does the assistant decline? A wrong decline costs time, a false clause costs trust. | Flow and Safety Owner | Roshni Patel | open | |
 | 13 | | | | | | |
 
 Status is one of `open`, `decided` or `changed`. The record column holds the path of the record file.

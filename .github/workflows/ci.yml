@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [Staging, main]
+  push:
+    branches: [Staging, main]
+
+permissions:
+  contents: read
+
+jobs:
+  safe-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Check Python syntax
+        run: python -m compileall -q src client
+      - name: Check supplied sample answers
+        run: python client/accept.py check --pred client/sample_answers.jsonl
+      - name: Keep handover out of Git
+        shell: bash
+        run: |
+          if [ -n "$(git ls-files -- handover/partner_desk_handover handover/partner_desk_handover.zip)" ]; then
+            echo "Handover files must remain untracked."
+            exit 1
+          fi

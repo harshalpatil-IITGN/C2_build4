@@ -1,5 +1,3 @@
-TEMPLATE: delete this line when you fill this file.
-
 # Who did what
 
 Marks are individual. Each member's marks rest on that member's own commits, reviews, answers and chapter in the video. This file is the map that points to that evidence; the evidence itself is the git history.
@@ -14,27 +12,90 @@ Marks are individual. Each member's marks rest on that member's own commits, rev
 
 ## Roles
 
-| Role | Owns in code | Requirements | Decisions in `docs/DECISIONS.md` |
-|---|---|---|---|
-| Data Owner | Ingest, the data audit, the register check | R1, R2 | 1, 5 and 9: which files and register rows can be trusted |
-| Retrieval Owner | Chunking, the index, retrieval, the thin pipeline | R3 | 2, 6 and 10: what the retriever returns, and how much of it |
-| Evaluation Owner | The golden set, the evaluation log, the frozen-test runs | R4, R5 | 3, 7 and 11: whether a change is real or noise |
-| Flow and Safety Owner | The LangGraph flow, the citation check, masking and the call log | R6, R7, R8 | 4, 8 and 12: when the assistant declines, and what may leave your code |
+| Role | Member | Owns in code | Requirements | Decisions in `docs/DECISIONS.md` |
+|---|---|---|---|---|
+| Data Owner | Arsum Javaid ([@arsumjavaid-cs](https://github.com/arsumjavaid-cs)) | Ingest, the data audit, the register check | R1, R2 | 1, 5 and 9: which files and register rows can be trusted |
+| Retrieval Owner | Harshal Patil ([@harshalpatil-IITGN](https://github.com/harshalpatil-IITGN)) | Chunking, the index, retrieval, the thin pipeline | R3 | 2, 6 and 10: what the retriever returns, and how much of it |
+| Evaluation Owner | Anubhav lal Dass ([@AnubhavLD](https://github.com/AnubhavLD)) | The golden set, the evaluation log, the frozen-test runs | R4, R5 | 3, 7 and 11: whether a change is real or noise |
+| Flow and Safety Owner | Roshni Patel ([@RoshniPatel24](https://github.com/RoshniPatel24)) | The LangGraph flow, the citation check, masking and the call log | R6, R7, R8 | 4, 8 and 12: when the assistant declines, and what may leave your code |
 
 Team of three: the Retrieval Owner also takes R6, and the third member takes R7 and R8 with the evaluation work. A decision goes with its requirement.
 
+## Branches, reviews and integration
+
+This four-member team uses `main` for reviewed releases and `Staging` for integration. The long-lived owner branches are `Data_Owner` (Arsum), `Retrieval_Owner` (Harshal), `Evaluation_Owner` (Anubhav) and `Flow_and_Safety_Owner` (Roshni). Each owner pushes their work to their own branch, then opens a pull request (PR) **into `Staging`**. Do not push feature work directly to `Staging` or `main`. Each PR names its requirement or decision, changed result, test evidence and reviewer.
+
+| PR source | Author | Designated reviewer and merger into `Staging` |
+|---|---|---|
+| `Data_Owner` | Arsum | Harshal (Retrieval Owner) |
+| `Retrieval_Owner` | Harshal | Roshni (Flow and Safety Owner) |
+| `Evaluation_Owner` | Anubhav | Arsum (Data Owner) |
+| `Flow_and_Safety_Owner` | Roshni | Anubhav (Evaluation Owner) |
+
+The designated reviewer reads the changed lines, runs the relevant local check, checks the GitHub Actions result, and merges only after the PR is ready. Request a second reviewer when an interface or data rule affects another role. The author never merges their own PR. Harshal coordinates an integration check on `Staging` after each merge; the role owner still owns any fix.
+
+Before starting work and before opening or updating a PR, refresh your owner branch from `Staging`. Run these commands from a clean worktree, replacing `<Owner_Branch>` with your exact branch name:
+
+```bash
+git fetch origin
+git switch <Owner_Branch>
+git merge origin/Staging
+# resolve conflicts locally, run the relevant checks, then:
+git push origin <Owner_Branch>
+```
+
+After the designated reviewer merges your PR, run the same fetch/merge/push sequence so your branch includes everyone's accepted work. Use a regular merge; do not force-push or rewrite a teammate's commits. If your worktree is not clean, commit your work to your branch first or stash it before syncing. Review changes pulled from other roles so you can explain the integrated system.
+
+GitHub Actions runs the safe `CI` check on PRs to `Staging` or `main`, and on pushes to either branch. It checks Python syntax, the client's supplied sample answers, and that the Git-ignored handover is absent from tracked files. CI uses no model key, private handover archive or frozen-test run. Owners run the data-dependent and model-dependent checks locally and put non-sensitive results in their PR. Once the integrated build and evidence are ready, Harshal opens a `Staging` -> `main` release PR; Roshni reviews and merges it after the team checks the demo and results. The release is the reviewed `main` commit tagged `v1-freeze`; there is no deployed service in this brief. After that merge, fast-forward `Staging` from `main` and sync every owner branch from `Staging` using the commands above.
+
 ## Members
 
-Copy one block per member. Each member fills and commits their own block.
+Each member fills the remaining evidence fields in their own block and commits those changes under their own account.
 
-### <Name> (<GitHub handle>)
+### Arsum Javaid ([@arsumjavaid-cs](https://github.com/arsumjavaid-cs))
 
 | Field | Entry |
 |---|---|
-| Role | |
+| Role | Data Owner (R1, R2) |
 | Pull requests I wrote | |
 | Pull requests I reviewed | |
-| Decision records I own, in `docs/decisions/` | |
+| Decision records I own, in `docs/decisions/` | 1, 5, 9 |
 | One decision I took, and the number behind it | |
 | One thing I got wrong, and what it taught me | |
-| My chapter in the video | |
+| My chapter in the video | Data Owner chapter |
+
+### Harshal Patil ([@harshalpatil-IITGN](https://github.com/harshalpatil-IITGN))
+
+| Field | Entry |
+|---|---|
+| Role | Retrieval Owner (R3) |
+| Pull requests I wrote | |
+| Pull requests I reviewed | |
+| Decision records I own, in `docs/decisions/` | 2, 6, 10 |
+| One decision I took, and the number behind it | |
+| One thing I got wrong, and what it taught me | |
+| My chapter in the video | Retrieval Owner chapter |
+
+### Anubhav lal Dass ([@AnubhavLD](https://github.com/AnubhavLD))
+
+| Field | Entry |
+|---|---|
+| Role | Evaluation Owner (R4, R5) |
+| Pull requests I wrote | |
+| Pull requests I reviewed | |
+| Decision records I own, in `docs/decisions/` | 3, 7, 11 |
+| One decision I took, and the number behind it | |
+| One thing I got wrong, and what it taught me | |
+| My chapter in the video | Evaluation Owner chapter |
+
+### Roshni Patel ([@RoshniPatel24](https://github.com/RoshniPatel24))
+
+| Field | Entry |
+|---|---|
+| Role | Flow and Safety Owner (R6, R7, R8) |
+| Pull requests I wrote | |
+| Pull requests I reviewed | |
+| Decision records I own, in `docs/decisions/` | 4, 8, 12 |
+| One decision I took, and the number behind it | |
+| One thing I got wrong, and what it taught me | |
+| My chapter in the video | Flow and Safety Owner chapter |

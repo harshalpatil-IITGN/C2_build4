@@ -16,6 +16,15 @@ After: <value> (`results/...`)
 
 Reviewer: @<teammate>
 
+## Branch and integration
+
+Target: Staging (owner PR) / main (release PR)
+Source: <owner branch or Staging>
+Dependencies or conflicts with another role: <links or none>
+Local checks and non-sensitive results: <commands and outcome>
+GitHub Actions CI: <link or pending>
+
 - [ ] I ran it myself
 - [ ] I read every changed line
 - [ ] I can explain this change without the author
+- [ ] A teammate reviewed and will merge this PR
