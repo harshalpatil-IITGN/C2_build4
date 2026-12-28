@@ -48,6 +48,8 @@ After the designated reviewer merges your PR, run the same fetch/merge/push sequ
 
 GitHub Actions runs the safe `CI` check on PRs to `Staging` or `main`, and on pushes to either branch. It checks Python syntax, the client's supplied sample answers, and that the Git-ignored handover is absent from tracked files. CI uses no model key, private handover archive or frozen-test run. Owners run the data-dependent and model-dependent checks locally and put non-sensitive results in their PR. Once the integrated build and evidence are ready, Harshal opens a `Staging` -> `main` release PR; Roshni reviews and merges it after the team checks the demo and results. The release is the reviewed `main` commit tagged `v1-freeze`; there is no deployed service in this brief. After that merge, fast-forward `Staging` from `main` and sync every owner branch from `Staging` using the commands above.
 
+The same `CI` workflow can also be started manually on `Staging` or `main` when the team needs an immediate check.
+
 ## Members
 
 Each member fills the remaining evidence fields in their own block and commits those changes under their own account.
