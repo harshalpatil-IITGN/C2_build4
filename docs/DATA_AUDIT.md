@@ -65,3 +65,18 @@ After running `python src/ingest.py`, we tested 120 sampled 20-word quotes (star
 - **Licence:** Creative Commons Attribution 4.0 International (**CC BY 4.0**).
 - **What the licence asks of us:** Provide appropriate credit (The Atticus Project / CUAD v1), link to or identify the licence (CC BY 4.0), and indicate if changes were made (here, the project pack selected 41 filings, renamed files, and introduced synthetic damage which our ingest script repairs without altering contract wording).
 - **How our README cites it:** `README.md` credits `CUAD v1 (The Atticus Project, CC BY 4.0)` in the opening paragraph and states that Amul, the Partner Desk, register, ledger, mails, circular, and business figures are invented for teaching.
+
+## 5. Register check method and what it misses (R2)
+
+`src/register_check.py` compares all 41 unique rows of `data/clean/register_non_pii.csv` against `data/clean/contracts/*.txt` (slicing `doc_3147.txt` at `AMENDMENT NO. 2` for `AGR-1336` vs. `AGR-5619`) and writes `results/register_check.csv`.
+
+- **Method (canonical normalization before comparison):**
+  - **`file`:** Treats case-only differences (`DOC_9563.TXT` -> `doc_9563.txt`) and missing `.txt` (`doc_9525` -> `doc_9525.txt`) as format variations, not contradictions. Flags a `file` contradiction only when the referenced file does not exist (`AGR-5905` -> `doc_8983.txt`) or when neither registered party appears in the linked file and both appear in another contract (swapped files `AGR-9075` <-> `AGR-8142`). Short-circuits downstream checks on swapped/missing files so one file swap does not create 3 cascading false alarms.
+  - **`party`:** Strips legal suffixes (`Inc.`, `LLC`, `Corp.`, `Ltd.`, etc.) and checks that the primary distinctive token and at least 60% of distinctive tokens appear in the contract text.
+  - **`law`:** Normalizes 27 governing-law spellings (e.g., `CA`, `Calif.`, `State of California` -> `california`; `NY`, `New York (US)` -> `new york`) and extracts the contract's governing-law clause (`governed by` / `construed in accordance with` / `laws of the State/Commonwealth/Province of ...`), skipping generic `applicable laws` compliance sentences and truncated/missing clauses (`doc_4857.txt`).
+  - **`date`:** Parses all 9 register date formats (including Excel serial dates like `43524` and `43188`) into `YYYY-MM-DD`, normalizes contract OCR glitches (`20t h` -> `20th`, `JANAURY` -> `JANUARY`), and flags `date` only when the register date does not appear in the contract and the contract states a different date in its opening block.
+- **Measured result (`python client/accept.py register --file results/register_check.csv`):** **12 of 14 contradictions found** (client term: at least 10) and **0 false alarms** (client term: at most 5) — **PASS**.
+- **What this method intentionally or structurally misses (2 of 14):**
+  - Subtle parent-vs-subsidiary legal entity mismatches where the shared brand token still matches (e.g., `Fonterra Co-operative Group Limited` vs. `Fonterra (USA) Inc.`), which our token overlap intentionally treats as equivalent to avoid false alarms on abbreviated company names.
+  - Cases where the register's date appears somewhere later in the contract (such as a signature date or filing date) even though the formal Effective Date differs, or rows where the register value is blank / `not captured` / `n/a`.
+  - Governing-law clauses phrased without `governed` / `construed` / `laws of the State of` (or cut off in truncated `doc_4857.txt`).

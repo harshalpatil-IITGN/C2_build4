@@ -32,7 +32,7 @@ Decisions 1 to 4 are due with the Day 2 gate, 5 to 8 with the Day 3 gate and 9 t
 | 2 | Settle | How is an agreement cut into passages: by its clauses, by length, or both? | Retrieval Owner | Harshal Patil | open | |
 | 3 | Settle | What happens to a question on which your two labellers disagree? | Evaluation Owner | Anubhav lal Dass | open | |
 | 4 | Settle | What does masking look for, in what order, and what would it miss? | Flow and Safety Owner | Roshni Patel | open | |
-| 5 | Measure | What tells a real contradiction in the register from one fact written two ways? | Data Owner | Arsum Javaid | open | |
+| 5 | Measure | What tells a real contradiction in the register from one fact written two ways? | Data Owner | Arsum Javaid | decided | docs/decisions/05_register_contradictions.md |
 | 6 | Measure | Keyword search, dense search or both, for agreement numbers and party names? | Retrieval Owner | Harshal Patil | open | |
 | 7 | Measure | How large must a change be before you keep it? | Evaluation Owner | Anubhav lal Dass | open | |
 | 8 | Measure | What checks a draft before it leaves, and how many tries does the flow get? | Flow and Safety Owner | Roshni Patel | open | |
