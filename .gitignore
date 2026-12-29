@@ -1,5 +1,7 @@
 # Secrets: never commit a key
 .env
+logs/llm_calls.jsonl
+results/local/
 
 # Client handover stays local
 handover/partner_desk_handover/
