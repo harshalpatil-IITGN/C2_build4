@@ -95,9 +95,9 @@ Each member fills the remaining evidence fields in their own block and commits t
 | Field | Entry |
 |---|---|
 | Role | Flow and Safety Owner (R6, R7, R8) |
-| Pull requests I wrote | |
-| Pull requests I reviewed | #2 (R3 Chroma indexing, agreement retrieval, and thin answer runner) |
+| Pull requests I wrote | #7 (R8 masking module, data rules, Decision 4 draft) |
+| Pull requests I reviewed | #2 (R3 Chroma indexing, agreement retrieval, and thin answer runner), #9 (R3 BM25/hybrid retrieval comparisons, Decisions 2/6/10 evidence drafts) |
 | Decision records I own, in `docs/decisions/` | 4, 8, 12 |
-| One decision I took, and the number behind it | |
-| One thing I got wrong, and what it taught me | |
+| One decision I took, and the number behind it | Decision 8: exact contiguous word-token verification + strict decline prompt moved `src/flow.py` (`bm25`) from 13/20 right / 1/10 false (`bm25_r1`, 7 wasted retries) to 17/20 right / 1/10 false (`bm25_tok_strict_r1`, 18/18 grounded, 2 retries) |
+| One thing I got wrong, and what it taught me | Strict raw substring matching failed curly-apostrophe clauses (7 retries recovered 0), and fixing it exposed `G24` as a prompt-level clause substitution (breach vs convenience); matching word tokens and explicitly forbidding substitution fixed both without loosening grounding |
 | My chapter in the video | Flow and Safety Owner chapter |
