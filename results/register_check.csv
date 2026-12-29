@@ -1,0 +1,13 @@
+agreement_id,field,register_value,contract_value,evidence
+AGR-5905,file,doc_8983.txt,NOT FOUND IN PACK,Register FILE_REF 'doc_8983.txt' does not exist in contracts/ or nested zips.
+AGR-9805,law,Malaysia,england,governed by the Laws of England (English common and statutory Law)
+AGR-9075,file,doc_3617.txt,doc_9159.txt,"Neither 'GAINSCO, INC.' nor 'stallings capital group consultants, ltd.' appears in doc_3617.txt; both appear in doc_9159.txt."
+AGR-8446,law,Israel,new york,governed by the laws of the State of New York and all disputes and controversies arising out of or in connection with the Agreement shall be brought exclusively before the competen
+AGR-8142,file,doc_9159.txt,doc_3617.txt,Neither 'Torvec Incorporated' nor 'Phoenix Performance LLC' appears in doc_9159.txt; both appear in doc_3617.txt.
+AGR-3022,date,1999-12-03 (1999-12-03),"March 12,1999","reement (herein ""Agreement"") dated March 12,1999, by and between Go Call, Inc. (herein ""Go Ca"
+AGR-4789,party,Ingram Micro,not named in agreement,"Register lists 'Ingram Micro', which does not appear in doc_8527.txt. Opening: EXHIBIT 10.8 DISTRIBUTOR AGREEMENT Tripath Technology, Inc. 3900 Freedom Circle Suite # 200 Santa Clara, CA 95054 Tel: (408) 567-3000 Fax: (408) 567-3003 This Agreement is effective 7/1/98 (""Effective Date"") between Tripath Technology, Inc. (""Tripath""), and Uniquest Corporatio"
+AGR-9881,law,India (Mumbai),new york,"governed by, and construed in accordance with, the laws of the State of New York, applicable to contracts executed and fully to be performed therein, to the exclusion of any other "
+AGR-5305,date,1999-06-12 (1999-06-12),"June 21, 1999","NT (the ""Agreement"") is made as of June 21, 1999 (the ""Effective Date"") by and between I-ESCR"
+AGR-6768,date,2019-11-15 (2019-11-15),"November 25, 2019","T (this ""Agreement"") is made as of November 25, 2019 by and between MediaCo Holding Inc., an Indi"
+AGR-3169,date,"September 28, 2019 (2019-09-28)","September 28, 2018","UROBO PHARMACEUTICALS, INC. Dated: September 28, 2018 Source: NEUROBO PHARMACEUTICALS, INC., S-4,"
+AGR-3503,law,Quebec,ontario,governed and construed in accordance with the laws of the Province of Ontario
