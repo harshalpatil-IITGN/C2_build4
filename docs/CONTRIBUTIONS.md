@@ -96,7 +96,7 @@ Each member fills the remaining evidence fields in their own block and commits t
 |---|---|
 | Role | Flow and Safety Owner (R6, R7, R8) |
 | Pull requests I wrote | |
-| Pull requests I reviewed | |
+| Pull requests I reviewed | #2 (R3 Chroma indexing, agreement retrieval, and thin answer runner) |
 | Decision records I own, in `docs/decisions/` | 4, 8, 12 |
 | One decision I took, and the number behind it | |
 | One thing I got wrong, and what it taught me | |
