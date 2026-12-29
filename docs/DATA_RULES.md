@@ -1,25 +1,42 @@
-TEMPLATE: delete this line when you fill this file.
-
 # Data rules: what may leave our code
 
-Owner: <Flow and Safety Owner>. Agree this file before the first model call.
+Owner: Roshni Patel (Flow and Safety Owner). Drafted 2026-12-29 to unblock hosted retrieval/baseline calls; final sign-off after checking `accept.py pii` on real logged runs.
 
-Counsel's rule is in the hand-over: names, phone numbers and bank details of the desk's people and its partners' people do not go to any outside model. Turn that rule into something your code enforces.
+Counsel's rule in the handover: names, phone numbers, and bank details of the desk's people and its partners' people do not go to any outside model. `src/mask.py` enforces this rule before any text reaches `src/llm_log.py` and the model provider.
 
-| Class | Examples in this pack | Where it appears (family, column or part of the text) | What our code does | Where in code |
+| Class | Examples in this pack | Where it appears | What our code does | Where in code |
 |---|---|---|---|---|
-| Allowed | Text of the agreements, which are public filings | | Sent as retrieved | |
-| Masked first | | | | |
-| Never sent | | | | |
+| Allowed | Public agreement text, `AGR-XXXX` IDs, dates, dollar figures, clause wording | `data/clean/contracts/*.txt` (after `src/ingest.py` excludes `doc_6592.txt`) | Sent as retrieved; `AGR` IDs and amounts stay intact | `src/ingest.py`, `src/index.py`, `src/retrieve.py` |
+| Masked first | Email addresses, phone numbers, account/payment references, IFSC/IBAN codes, desk staff names | User questions, pasted mail snippets, outbound chat/embedding prompts | Replaced with `[EMAIL]`, `[PHONE]`, `[ACCOUNT]`, `[BANK_DETAIL]`, or `[NAME]` before the call | `src/mask.py` (`mask(text) -> str`) |
+| Never sent | API keys, `INTERNAL CIRCULAR` (`doc_6592.txt`), raw register/ledger rows with PII columns (`OWNER`, `OWNER_EMAIL`, `OWNER_PHONE`, `REMARKS`, `BENEFICIARY_ACCOUNT`, `BANK_CODE`, `PAYMENT_REF`, `ENTERED_BY`), frozen test questions | `.env`, `handover/partner_desk_handover.zip`, `doc_6592.txt`, `client/frozen_test.jsonl` | Excluded at ingest or hard-blocked (`mask` returns `""` and the runner declines) | `src/ingest.py`, `src/mask.py`, `src/run.py` |
 
 ## How we detect it
 
-<The rules and patterns you use, and what each one misses. A ten-digit run may be a phone number; a twelve-digit run may be a payment reference. Say how you tell them apart, or why you do not need to.>
+`mask(text)` runs in this order so longer tokens are replaced before shorter ones:
+
+1. **Block check:** returns `""` on API keys (`sk-...`, `OPENAI_API_KEY=`, `OPENROUTER_API_KEY=`), `INTERNAL CIRCULAR`, or raw PII column headers (`BENEFICIARY_ACCOUNT`, `BANK_CODE`, `OWNER_EMAIL`, `OWNER_PHONE`, `PAYMENT_REF`).
+2. **Emails:** standard address pattern -> `[EMAIL]`.
+3. **Bank/payment codes:** IFSC (`[A-Z]{4}0[A-Z0-9]{6}`), IBAN, and labeled `account`, `ifsc`, `iban`, `swift`, `bic`, `routing`, `beneficiary`, `payment ref`, `utr`, `card` values (requiring a digit, or 8-11 uppercase chars for SWIFT/BIC) -> `[BANK_DETAIL]`.
+4. **Digit runs (10+ digits):** catches phone numbers (10 digits, leading `+`, or `(area)`) as `[PHONE]` and longer account/payment runs (11+ digits) as `[ACCOUNT]`. Dates (`2026-12-29`), agreement IDs (`AGR-4169`), and comma-formatted sums (`$5,000,000.00`) are left alone.
+5. **Known staff names:** when `handover/partner_desk_handover.zip` exists locally, `src/mask.py` reads `OWNER` and `ENTERED_BY` in memory (never written to disk or committed) and masks multi-word matches as `[NAME]`.
+6. **Contextual names:** honorifics (`Mr./Ms./Dr. ...`) and labeled headers/sign-offs (`From:`, `To:`, `Contact:`, `Regards,`, `Thanks,`) followed by capitalized 2-3 word names, skipping common corporate/contract phrases -> `[NAME]`.
+
+What it misses: bare two-word names not present in `OWNER`/`ENTERED_BY` and without a greeting, header, or honorific (for example, partner contacts mentioned only inside `mail/`). We will test real logs with `accept.py pii` on Day 2 before deciding if a second pass is needed.
 
 ## How we prove it
 
-Every call to a chat model or an embedding model goes through `src/llm_log.py`, which writes what was sent to `logs/llm_calls.jsonl`. `python client/accept.py pii --log logs/llm_calls.jsonl` must pass on the log of your final runs.
+Every chat and embedding call goes through `src/llm_log.py`, which writes what was sent to `logs/llm_calls.jsonl`. Before merging or freezing, run:
+
+```powershell
+python client/accept.py pii --log logs/llm_calls.jsonl
+```
+
+## Verifier and decline interface (for Day 2 LangGraph)
+
+- **Input from Retrieval:** `Retriever(models).retrieve(question, agreement_id, k=4)` returns `[{"file", "chunk", "section", "text", "distance"}]` after masking `question`.
+- **Decline immediately when:** `mask(question)` returns `""`, `agreement_id` is missing/unlinked, retrieval returns no passages, or no draft quote verifies against its source passage.
+- **Output schema:** `{"qid", "route": "answer"|"decline", "answer", "citations": [{"file", "quote"}]}` (1-3 quotes of 5-120 words on `answer`; `citations: []` on `decline`).
 
 ## Our own use of AI assistants
 
-<Which files of this repository the team will not paste into a chat assistant, and why.>
+Never paste `.env` keys, rows of the register or ledger, `mail/` files, `doc_6592.txt` (internal circular), or `client/frozen_test.jsonl` into any chat assistant. Public agreement filings and code with synthetic test strings are allowed.

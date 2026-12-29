@@ -329,4 +329,7 @@ def run_register_check():
 
 
 if __name__ == "__main__":
-    run_register_check()
+    try:
+        run_register_check()
+    except (FileNotFoundError, ValueError) as exc:
+        raise SystemExit(f"REGISTER CHECK ERROR: {exc}")
