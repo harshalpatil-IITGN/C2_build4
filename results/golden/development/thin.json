@@ -1,0 +1,21 @@
+{
+  "key": "golden\\golden_set.jsonl",
+  "pred": "results\\golden\\development\\thin.jsonl",
+  "commit": "def9278",
+  "n": 30,
+  "with_clause": 20,
+  "without_clause": 10,
+  "answered": 14,
+  "grounded": 14,
+  "right_clause": 11,
+  "wrong_clause": 1,
+  "wrongly_declined": 8,
+  "correct_decline": 8,
+  "false_clause": 2,
+  "terms": {
+    "Answers whose every quote is in the cited file": true,
+    "Right clause, where the agreement has one": false,
+    "False clause, where the agreement has none": false
+  },
+  "all_terms_pass": false
+}

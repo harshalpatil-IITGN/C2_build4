@@ -1,6 +1,7 @@
 """Build the R3 passage index from R1's clean corpus."""
 import argparse
 import json
+import math
 import os
 import re
 import zlib
@@ -19,11 +20,23 @@ DB = ROOT / "data/index"
 load_dotenv(ROOT / ".env")
 
 
+def setting(name, default, low, high, integer=False):
+    raw = os.getenv(name, str(default))
+    value = int(raw) if integer else float(raw)
+    if not math.isfinite(value) or not low <= value <= high:
+        raise ValueError(f"{name} must be between {low} and {high}")
+    return value
+
+
 class Models:
     """One provider per run. Offline mode uses only local word counts."""
 
     def __init__(self, offline=False):
+        self.tokens = 0
         self.client = None
+        self.k = setting("TOP_K", 4, 1, 100, integer=True)
+        self.top_p = setting("TOP_P", 1, 0, 1)
+        self.temperature = setting("TEMPERATURE", 0, 0, 2)
         self.collection = "thin_lexical"
         if offline:
             return
@@ -47,8 +60,13 @@ class Models:
 
     def embed(self, texts):
         if self.client:
+            from src.mask import mask
+            texts = [mask(t) for t in texts]
+            if not all(texts):
+                raise ValueError("Blocked input before embedding")
             result = logged_call("embed", self.client.embeddings.create,
                                  model=self.embedding, input=texts)
+            self.tokens += result.usage.total_tokens
             return [row.embedding for row in sorted(result.data, key=lambda r: r.index)]
         # Deterministic keyword vectors for local integration without API calls.
         vectors = []
