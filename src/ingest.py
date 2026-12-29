@@ -177,6 +177,25 @@ def get_word_shingles(text):
     return shingles
 
 
+PARTY_STOPWORDS = {
+    "inc", "llc", "ltd", "corp", "corporation", "company", "limited", "co",
+    "the", "and", "of", "incorporated", "international", "holdings", "holding",
+    "group", "lp", "llp", "na", "sa", "ag", "gmbh", "kg", "usa", "us", "private",
+}
+
+
+def party_matches_text(party_name, contract_text):
+    """Verify a party name appears in contract_text using its primary distinctive token."""
+    norm_text = re.sub(r"[^a-z0-9]+", "", contract_text.lower())
+    low_text = contract_text.lower()
+    tokens = [w for w in re.findall(r"[a-z0-9]+", party_name.lower()) if w not in PARTY_STOPWORDS and len(w) >= 3]
+    if not tokens:
+        return True
+    first_hit = (tokens[0] in low_text) or (tokens[0] in norm_text)
+    hits = [t for t in tokens if (t in low_text or t in norm_text)]
+    return first_hit and ((len(hits) / len(tokens)) >= 0.60)
+
+
 # 5. MAIN INGEST PIPELINE
 def run_ingest():
     if not HANDOVER_ZIP.exists():
@@ -304,11 +323,14 @@ def run_ingest():
 
     # Step 6: Clean and write each kept contract + detect truncation and merged files
     file_records = []
+    cleaned_texts = {}
+    file_flags = {}
     word_counts = []
 
     for doc in kept_docs:
         clean_text, actions = clean_contract_text(doc["text"], doc["encoding"])
         (CLEAN_CONTRACTS_DIR / doc["file"]).write_text(clean_text, encoding="utf-8")
+        cleaned_texts[doc["file"]] = clean_text
 
         words = re.findall(r"[A-Za-z0-9]+", clean_text)
         word_counts.append(len(words))
@@ -329,30 +351,82 @@ def run_ingest():
                 merged_line = line_no
                 break
 
-        agr_ids = file_to_agrs.get(doc["file"], [])
-        warnings = []
-        if is_truncated:
-            warnings.append("truncated_mid_sentence")
-        if merged_line:
-            warnings.append(f"merged_two_agreements_line_{merged_line}")
-        if not agr_ids:
-            warnings.append("no_register_row")
-
-        for aid in agr_ids:
-            agreement_mapping[aid]["is_truncated"] = is_truncated
-            agreement_mapping[aid]["is_merged"] = merged_line is not None
-            agreement_mapping[aid]["warnings"] = warnings
-
-        file_records.append({
-            "file": doc["file"],
-            "clean_path": f"data/clean/contracts/{doc['file']}",
-            "original_encoding": doc["encoding"],
-            "word_count": len(words),
-            "agreement_ids": agr_ids,
-            "cleaning_actions": actions,
+        file_flags[doc["file"]] = {
             "is_truncated": is_truncated,
             "is_merged": merged_line is not None,
             "merged_split_line": merged_line,
+            "word_count": len(words),
+            "actions": actions,
+            "encoding": doc["encoding"],
+        }
+
+    # Step 6b (Decision 9): Trust-but-verify routing for agreement_mapping.json
+    # If neither registered party appears in FILE_REF, recover the swapped file where BOTH appear.
+    # (register_non_pii.csv keeps the raw register mapping so R2 register_check.py still audits it.)
+    recovered_swaps = []
+    verified_file_to_agrs = {}
+
+    for row in register_rows:
+        if row["is_duplicate_row"]:
+            continue
+        aid = row["agreement_id"]
+        entry = agreement_mapping[aid]
+        mapped_file = entry["file"]
+        overridden = False
+
+        if mapped_file and mapped_file in cleaned_texts:
+            pa_ok = party_matches_text(row["party_a"], cleaned_texts[mapped_file])
+            pb_ok = party_matches_text(row["party_b"], cleaned_texts[mapped_file])
+            if not pa_ok and not pb_ok:
+                for candidate_file, candidate_text in cleaned_texts.items():
+                    if party_matches_text(row["party_a"], candidate_text) and party_matches_text(row["party_b"], candidate_text):
+                        entry["file"] = candidate_file
+                        entry["file_match_status"] = "swapped_recovered"
+                        overridden = True
+                        recovered_swaps.append(f"{aid}: {mapped_file} -> {candidate_file}")
+                        mapped_file = candidate_file
+                        break
+
+        entry["register_file_overridden"] = overridden
+        if mapped_file and mapped_file in file_flags:
+            ff = file_flags[mapped_file]
+            entry["is_truncated"] = ff["is_truncated"]
+            entry["is_merged"] = ff["is_merged"]
+            entry["warnings"] = []
+            if ff["is_truncated"]:
+                entry["warnings"].append("truncated_mid_sentence")
+            if ff["merged_split_line"]:
+                entry["warnings"].append(f"merged_two_agreements_line_{ff['merged_split_line']}")
+            if overridden:
+                entry["warnings"].append("register_file_swapped_auto_recovered")
+            verified_file_to_agrs.setdefault(mapped_file, []).append(aid)
+        else:
+            entry["is_truncated"] = False
+            entry["is_merged"] = False
+            entry["warnings"] = ["register_file_ref_not_found_in_pack"]
+
+    for doc in kept_docs:
+        fn = doc["file"]
+        ff = file_flags[fn]
+        agr_ids = verified_file_to_agrs.get(fn, [])
+        warnings = []
+        if ff["is_truncated"]:
+            warnings.append("truncated_mid_sentence")
+        if ff["merged_split_line"]:
+            warnings.append(f"merged_two_agreements_line_{ff['merged_split_line']}")
+        if not agr_ids:
+            warnings.append("no_register_row")
+
+        file_records.append({
+            "file": fn,
+            "clean_path": f"data/clean/contracts/{fn}",
+            "original_encoding": ff["encoding"],
+            "word_count": ff["word_count"],
+            "agreement_ids": agr_ids,
+            "cleaning_actions": ff["actions"],
+            "is_truncated": ff["is_truncated"],
+            "is_merged": ff["is_merged"],
+            "merged_split_line": ff["merged_split_line"],
             "warnings": warnings,
         })
 
@@ -367,6 +441,7 @@ def run_ingest():
         "truncated_files": [r["file"] for r in file_records if r["is_truncated"]],
         "merged_files": [r["file"] for r in file_records if r["is_merged"]],
         "unlinked_files": [r["file"] for r in file_records if not r["agreement_ids"]],
+        "swapped_files_recovered": recovered_swaps,
         "register_rows": len(register_rows),
         "register_unique_ids": register_meta["unique_ids"],
     }
@@ -393,7 +468,11 @@ def run_ingest():
     print(f"Scanned: {summary['entries_scanned']} | Clean: {summary['clean_files_written']} | Excluded: {summary['excluded_count']}")
     print(f"Words (min / median / max): {summary['min_words']} / {summary['median_words']} / {summary['max_words']}")
     print(f"Truncated: {summary['truncated_files']} | Merged: {summary['merged_files']} | Unlinked: {summary['unlinked_files']}")
+    print(f"Swapped register links auto-recovered in mapping: {summary['swapped_files_recovered']}")
 
 
 if __name__ == "__main__":
-    run_ingest()
+    try:
+        run_ingest()
+    except (FileNotFoundError, zipfile.BadZipFile, ValueError) as exc:
+        raise SystemExit(f"INGEST ERROR: {exc}")
