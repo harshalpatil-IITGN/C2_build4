@@ -11,10 +11,49 @@ Rules:
 
 | # | Day | System name | The one change | Compared with | Right clause (of n) ± SE | False clause (of n) ± SE | Quotes found | Tokens per question | Result file | Keep or revert, and why | Commit |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | pending | thin | none: the baseline | — | pending | pending | pending | pending | `results/golden/thin.json` (not run yet) | Baseline | pending |
-| 2 | | | | 1 | | | | | | | |
+| 1 | 2026-12-30 | thin | dense, k=4 | - | 11/20 (55% +/- 11.1 pp) | 2/10 (20% +/- 12.6 pp) | 14/14 | 1309.8 | [thin](../results/golden/development/thin.json) | Development reference | 986d60f |
+| 2 | 2026-12-30 | bm25 | BM25 | 1 | 14/20 (70% +/- 10.2 pp) | 1/10 (10% +/- 9.5 pp) | 15/15 | 1294.0 | [bm25](../results/golden/development/bm25.json) | Candidate, +13.3 +/- 10.3 pp paired, fewer false clauses | 986d60f |
+| 3 | 2026-12-30 | hybrid | RRF with BM25 | 1 | 12/20 (60% +/- 11.0 pp) | 1/10 (10% +/- 9.5 pp) | 14/14 | 1323.6 | [hybrid](../results/golden/development/hybrid.json) | +6.7 +/- 6.6 pp paired, smaller gain than BM25 | 986d60f |
+| 4 | 2026-12-30 | thin_k2 | k=2 | 1 | 9/20 (45% +/- 11.1 pp) | 1/10 (10% +/- 9.5 pp) | 11/11 | 735.9 | [thin_k2](../results/golden/development/thin_k2.json) | Revert, -3.3 +/- 5.7 pp paired | 986d60f |
 
-Row 1 is waiting on: Roshni's `labeller_2` labels, Roshni's `src/mask.py` (required by `src/run.py` for hosted calls), `.env` API key + `pip install -r requirements.txt`, and Harshal's `results/golden/thin.jsonl`.
+### Development runs by Harshal
+
+These rows use provisional expect labels. Independent second labels and adjudication
+are pending. Anubhav should re-score after agreement and rerun if any questions
+or agreement IDs change. The scorer reports the parent HEAD at run time. The
+R3 edits were in the working tree. The table names the retrieval implementation committed after measurement.
+The 30 questions include two deliberately unlinked cases. The reader declines
+both. Keep these in the denominator. The 20 answerable and 10 absent-clause
+cases are provisional. Standard errors use sqrt(p*(1-p)/n). All four grounded
+rates are 100% with plug-in SE 0. Tokens include reported chat and query
+embedding usage, excluding the one-time corpus build. The log passed the PII
+check across 267 entries. The official frozen run is still pending.
+
+Same model and prompt across runs, OpenAI text-embedding-3-small and gpt-4o-mini,
+temperature 0 and top_p 1. In paired order vs thin, BM25 gained 7 and lost 3
+(p=0.3438), hybrid gained 3 and lost 1 (p=0.6250), and k=2 gained 1 and lost 2
+(p=1). The BM25 gain exceeds the team's one paired SE criterion on these draft
+labels. Keep thin as the reference until independent review.
+
+For a local repeat of the scoring use
+`python -m src.retrieval_eval --rescore thin bm25 hybrid thin_k2` on the
+matching question set. This replaces the score summaries with the current
+commit ID. Use a separate folder for subsequent runs.
+
+### Retrieval diagnostics for Harshal
+
+The [local audit](../results/golden/retrieval_audit.json) counts at least one whole
+normalized reference quote per positive question in its own file and section.
+At 220 words, adding 40 words of overlap increased this count from 17 to 20 of 20
+and increased passage count from 644 to 773. A 320/40 setting also covered 20,
+with 503 passages and more words per full hit. Coverage measures availability
+before ranking. BM25 returned complete evidence in 10, 13, 18, 19 and 19 of 20
+at k=1, 2, 4, 6 and 10. Only 14 of 20 ended with a correct clause at k=4.
+BM25 sorts by descending positive score, with ties in document order.
+A positive score can still produce a false answer. No calibrated refusal
+threshold has been established. Roshni and Harshal should review the shared
+decline policy on adjudicated negatives. Exact IDs are routed before ranking.
+The runs measure the mixed development set, with no separate party-name test.
 
 ## The golden set these numbers come from
 

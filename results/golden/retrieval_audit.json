@@ -1,0 +1,36 @@
+{
+  "answerable": 20,
+  "windows": [
+    {
+      "words": 220,
+      "overlap": 40,
+      "passages": 773,
+      "complete_quote": 20
+    },
+    {
+      "words": 220,
+      "overlap": 0,
+      "passages": 644,
+      "complete_quote": 17
+    },
+    {
+      "words": 120,
+      "overlap": 20,
+      "passages": 1384,
+      "complete_quote": 18
+    },
+    {
+      "words": 320,
+      "overlap": 40,
+      "passages": 503,
+      "complete_quote": 20
+    }
+  ],
+  "bm25_complete_quote_by_k": {
+    "1": 10,
+    "2": 13,
+    "4": 18,
+    "6": 19,
+    "10": 19
+  }
+}

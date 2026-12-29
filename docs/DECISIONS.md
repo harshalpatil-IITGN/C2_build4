@@ -22,6 +22,13 @@ Each owner writes their decision record on their owner branch and opens a PR int
 | Measure | Two or more options are reasonable | That you tried them on your golden set and let the number decide |
 | Argue | No option is right everywhere | That you chose from what a mistake costs the desk, and know what would change your mind |
 
+## Retrieval measurements for decisions 2, 6 and 10
+
+Harshal's [passage audit](../results/golden/retrieval_audit.json) measures
+evidence coverage across window sizes and ranks. The [evaluation log](EVAL_LOG.md)
+compares the hosted baseline, BM25, fusion and passage count. The owner records
+the final rationale in their own words under docs/decisions/ using 00_TEMPLATE.md.
+
 ## The twelve
 
 Decisions 1 to 4 are due with the Day 2 gate, 5 to 8 with the Day 3 gate and 9 to 12 with the freeze.
