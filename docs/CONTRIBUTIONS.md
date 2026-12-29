@@ -71,7 +71,7 @@ Each member fills the remaining evidence fields in their own block and commits t
 | Field | Entry |
 |---|---|
 | Role | Retrieval Owner (R3) |
-| Pull requests I wrote | |
+| Pull requests I wrote | [#2](https://github.com/harshalpatil-IITGN/C2_build4/pull/2) (R3 thin retrieval) |
 | Pull requests I reviewed | |
 | Decision records I own, in `docs/decisions/` | 2, 6, 10 |
 | One decision I took, and the number behind it | |
