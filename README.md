@@ -17,12 +17,14 @@ Frozen-test run at tag `v1-freeze`, commit `<hash>`, written by `client/accept.p
 
 ## How to run it
 
+See [retrieval setup](src/README.md) for the private archive, offline checks, provider switch and masking prerequisite. Run these commands from the repository root after setup.
 ```
 pip install -r requirements.txt
-<command>      # rebuild the clean corpus from handover/partner_desk_handover.zip
-<command>      # build the index
-<command>      # ask one question
-<command>      # answer the golden set and score it
+python src/ingest.py
+python -m src.index
+python -m src.run --agreement-id AGR-4169 --question "What is the renewal term?"
+python -m src.run --questions golden/golden_set.jsonl --out results/golden/thin.jsonl
+python client/accept.py score --key golden/golden_set.jsonl --pred results/golden/thin.jsonl --out results/golden/thin.json
 ```
 
 <State how long each command takes on a 2-core Codespace and roughly what one question costs in tokens.>
