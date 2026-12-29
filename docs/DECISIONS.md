@@ -36,10 +36,10 @@ Decisions 1 to 4 are due with the Day 2 gate, 5 to 8 with the Day 3 gate and 9 t
 | 6 | Measure | Keyword search, dense search or both, for agreement numbers and party names? | Retrieval Owner | Harshal Patil | open | |
 | 7 | Measure | How large must a change be before you keep it? | Evaluation Owner | Anubhav lal Dass | open | |
 | 8 | Measure | What checks a draft before it leaves, and how many tries does the flow get? | Flow and Safety Owner | Roshni Patel | open | |
-| 9 | Argue | Some register rows are wrong. How far do you trust the register to pick the file for a question? | Data Owner | Arsum Javaid | open | |
+| 9 | Argue | Some register rows are wrong. How far do you trust the register to pick the file for a question? | Data Owner | Arsum Javaid | decided | docs/decisions/09_register_trust.md |
 | 10 | Argue | How many passages reach the model, in what order, and what score is too weak to send? | Retrieval Owner | Harshal Patil | open | |
 | 11 | Argue | Which questions make a golden set that predicts the desk's test without copying it? | Evaluation Owner | Anubhav lal Dass | open | |
 | 12 | Argue | When does the assistant decline? A wrong decline costs time, a false clause costs trust. | Flow and Safety Owner | Roshni Patel | open | |
-| 13 | | | | | | |
+| 13 | Argue | Should a merged two-agreement file (`doc_3147.txt`) be split on disk or kept intact with logical section boundaries? | Data Owner | Arsum Javaid | decided | docs/decisions/13_merged_file_handling.md |
 
 Status is one of `open`, `decided` or `changed`. The record column holds the path of the record file.
