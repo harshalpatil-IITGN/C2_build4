@@ -1,4 +1,4 @@
-﻿# Retrieval baseline (R3)
+# Retrieval baseline (R3)
 
 Run from the repo root in PowerShell. Chroma uses a local PersistentClient at
 `data/index/`. There is no database server or Chroma account to configure.
@@ -87,3 +87,51 @@ python client/accept.py score --key golden/golden_set.jsonl --pred results/golde
   errors. Keep development logs local. Collect the required final log in a clean
   release workspace, inspect it and run the PII scorer before explicitly staging
   the reviewed file with git add -f logs/llm_calls.jsonl in the private repo.
+
+## Day 2 and 3 retrieval controls
+
+Run commands at the repository root. After the data PRs run
+`python src/ingest.py` again to recover the two swapped register references.
+Rebuild the chosen index after contract, passage or embedding changes. Query
+settings are read at process startup. Shell variables override the local .env.
+
+| Setting | Initial | Meaning |
+|---|---|---|
+| TOP_K | 4 | Maximum passages passed to the answer writer (1-100). The retrieve CLI's --k overrides it. |
+| TEMPERATURE | 0 | Sampling randomness for chat (0-2). |
+| TOP_P | 1 | Cumulative probability mass for chat sampling (0-1). Tune one sampling control at a time. |
+| RETRIEVAL_MODE | thin | thin, bm25 or hybrid. Keep thin for the original baseline. |
+
+With --offline, thin uses 4096 local hashed count buckets with cosine distance.
+The offline answer runner always declines. Hosted thin uses text-embedding-3-small
+for index and question embeddings, then gpt-4o-mini for quote selection. Both
+use the selected provider. Passage batches and questions pass through mask,
+and the chat sees masked evidence. Citations must match original passage text.
+
+BM25 uses positive keyword scores within the mapped file/section. It reuses the
+collection's stored documents and skips question embedding. It still uses hosted
+chat in hosted runs. Hybrid combines dense and BM25 rankings by adding
+1/(60 + rank) from each list per chunk. The returned distance is cosine only
+(null for BM25). Inspect bm25 or rrf for the corresponding ranking score.
+The modes share the provider's collection. Change RETRIEVAL_MODE without rebuilding.
+An unknown or unlinked ID returns no hits. Fuzzy ID correction is disabled.
+
+### Reproduce the experiments
+
+Run the audit locally after building the offline index. Hosted comparisons incur
+API usage. Run from a committed version with the agreed golden set. Choose a
+new folder name each time. Keep the thin baseline in that folder for comparison.
+
+```powershell
+python -m src.retrieval_audit
+python -m src.retrieval_eval --folder confirmed thin bm25 hybrid thin_k2
+python client/accept.py pii --log logs/llm_calls.jsonl
+```
+
+The audit counts whole evidence spans available in one passage and ranked BM25
+hits. It never sends labels to the model. The comparison uses k=4 except for
+thin_k2, temperature 0 and top_p 1. It writes predictions and official scorer
+summaries to results/golden/<folder>/, prints paired comparisons, and counts
+reported chat and query embedding tokens. The first development snapshot uses
+provisional labels. Coordinate the confirmed baseline with Evaluation before
+using it for the release. Keep all labels and scores outside retrieval.

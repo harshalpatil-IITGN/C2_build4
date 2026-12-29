@@ -1,4 +1,4 @@
-﻿"""Thin baseline: answer one question or a JSONL file of questions."""
+"""Thin baseline: answer one question or a JSONL file of questions."""
 import argparse
 import json
 import re
@@ -34,7 +34,7 @@ def verified_quotes(raw, hits):
                 return []
             citations.append({"file": source["file"], "quote": quote})
         return citations
-    except (ValueError, KeyError, TypeError, AttributeError):
+    except (ValueError, KeyError, TypeError, AttributeError, OverflowError):
         return []
 
 
@@ -48,13 +48,19 @@ def answer(row, search):
         return decline(qid, "No matching readable agreement or passage was available.")
     if not search.models.client:
         return decline(qid, "Offline retrieval check only. Answer generation is disabled.")
-    evidence = [{"chunk": h["chunk"], "text": h["text"]} for h in hits]
+    from src.mask import mask
+    evidence = [{"chunk": h["chunk"], "text": mask(h["text"])} for h in hits]
+    if not all(item["text"] for item in evidence):
+        return decline(qid, "The source could not be safely processed.")
     reply = logged_call(
         "thin", search.models.client.chat.completions.create,
-        model=search.models.chat, temperature=0, response_format={"type": "json_object"},
+        model=search.models.chat, temperature=search.models.temperature,
+        top_p=search.models.top_p, response_format={"type": "json_object"},
         messages=[{"role": "system", "content": PROMPT},
                   {"role": "user", "content": json.dumps({"question": question,
                                                             "passages": evidence})}])
+    if reply.usage:
+        search.models.tokens += reply.usage.total_tokens
     citations = verified_quotes(reply.choices[0].message.content, hits)
     if not citations:
         return decline(qid, "I could not verify a clause that answers this question.")
