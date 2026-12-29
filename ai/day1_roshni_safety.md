@@ -8,10 +8,10 @@ Review the team delivery plan, `golden/README_LABELLING.md`, and repo state for 
 
 ## Assistant response and implementation
 
-- Synced `Flow_and_Safety_Owner` from `origin/Staging` (`8104fac`). Confirmed Flow and Safety opens PRs to `Staging` (reviewed by Anubhav), not to `Data_Owner`.
+- Synced `Flow_and_Safety_Owner` from `origin/Staging` (through PR #5, `d04b2f1`). Confirmed Flow and Safety opens PRs to `Staging` (reviewed by Anubhav), not to `Data_Owner`.
 - Added stdlib-only `src/mask.py` matching Harshal's `mask(question) -> str` contract (`""` on blocked inputs), with ordered masking for emails, IFSC/IBAN/labeled bank details, 10+ digit runs, local in-memory `OWNER`/`ENTERED_BY` names when the ignored handover zip is present, and honorific/header names.
-- Completed `docs/DATA_RULES.md` (removed `TEMPLATE:` blocker for `src/index.py`), drafted `docs/decisions/04_masking_rules.md`, linked it in `docs/DECISIONS.md`, and recorded PR #2 review in `docs/CONTRIBUTIONS.md`.
-- Left `golden/roshni_blind_sheet.jsonl` unfilled and uncommitted on this branch because `handover/partner_desk_handover.zip` and `data/clean/contracts/` are not in this checkout and blind labels must come from reading the full cleaned contracts.
+- Completed `docs/DATA_RULES.md` (removed `TEMPLATE:` blocker for `src/index.py`), drafted `docs/decisions/04_masking_rules.md`, linked it in `docs/DECISIONS.md` (restoring rows 3, 7, 9, and 13 from `origin/Staging` after the merge), and recorded PR #2 review in `docs/CONTRIBUTIONS.md`.
+- Left `golden/roshni_blind_sheet.jsonl` unfilled (inherited from `origin/Staging` PR #5) because `handover/partner_desk_handover.zip` and `data/clean/contracts/` are not in this checkout and blind labels must come from reading the full cleaned contracts.
 
 ## What I used, rejected, and why
 
