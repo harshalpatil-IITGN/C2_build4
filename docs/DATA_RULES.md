@@ -18,10 +18,10 @@ Counsel's rule in the handover: names, phone numbers, and bank details of the de
 2. **Emails:** standard address pattern -> `[EMAIL]`.
 3. **Bank/payment codes:** IFSC (`[A-Z]{4}0[A-Z0-9]{6}`), IBAN, and labeled `account`, `ifsc`, `iban`, `swift`, `bic`, `routing`, `beneficiary`, `payment ref`, `utr`, `card` values (requiring a digit, or 8-11 uppercase chars for SWIFT/BIC) -> `[BANK_DETAIL]`.
 4. **Digit runs (10+ digits):** catches phone numbers (10 digits, leading `+`, or `(area)`) as `[PHONE]` and longer account/payment runs (11+ digits) as `[ACCOUNT]`. Dates (`2026-12-29`), agreement IDs (`AGR-4169`), and comma-formatted sums (`$5,000,000.00`) are left alone.
-5. **Known staff names:** when `handover/partner_desk_handover.zip` exists locally, `src/mask.py` reads `OWNER` and `ENTERED_BY` in memory (never written to disk or committed) and masks multi-word matches as `[NAME]`.
+5. **Known staff names:** when `handover/partner_desk_handover.zip` exists locally, `src/mask.py` reads `OWNER` and `ENTERED_BY` in memory (never written to disk or committed) and masks multi-word matches as `[NAME]`. In this pack, `OWNER` yields 4 multi-word names; `ENTERED_BY` holds 3 single-word entries, which are skipped to avoid masking ordinary single words.
 6. **Contextual names:** honorifics (`Mr./Ms./Dr. ...`) and labeled headers/sign-offs (`From:`, `To:`, `Contact:`, `Regards,`, `Thanks,`) followed by capitalized 2-3 word names, skipping common corporate/contract phrases -> `[NAME]`.
 
-What it misses: bare two-word names not present in `OWNER`/`ENTERED_BY` and without a greeting, header, or honorific (for example, partner contacts mentioned only inside `mail/`). We will test real logs with `accept.py pii` on Day 2 before deciding if a second pass is needed.
+What it misses: bare two-word names not present in `OWNER` and without a greeting, header, or honorific. When all 8 raw `mail/` files are run through `mask()` and `accept.py pii`, emails (0) and digit runs (0) pass, while 3 bare signature-line names remain unmasked. Raw `mail/` files are never indexed or sent.
 
 ## How we prove it
 

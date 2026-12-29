@@ -1,0 +1,30 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	guard(guard)
+	retrieve(retrieve)
+	draft(draft)
+	verify(verify)
+	answer(answer)
+	decline(decline)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> guard;
+	draft -.-> decline;
+	draft -.-> verify;
+	guard -.-> decline;
+	guard -.-> retrieve;
+	retrieve -.-> decline;
+	retrieve -.-> draft;
+	verify -.-> answer;
+	verify -.-> decline;
+	verify -.-> draft;
+	answer --> __end__;
+	decline --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+
