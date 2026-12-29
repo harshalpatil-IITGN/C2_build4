@@ -59,11 +59,11 @@ Each member fills the remaining evidence fields in their own block and commits t
 | Field | Entry |
 |---|---|
 | Role | Data Owner (R1, R2) |
-| Pull requests I wrote | |
+| Pull requests I wrote | #1 (R1 ingest pipeline, data audit, Decision 1), #3 (R2 register checker, results CSV, Decision 5) |
 | Pull requests I reviewed | |
-| Decision records I own, in `docs/decisions/` | 1, 5, 9 |
-| One decision I took, and the number behind it | |
-| One thing I got wrong, and what it taught me | |
+| Decision records I own, in `docs/decisions/` | 1, 5, 9, and bonus Decision 13 |
+| One decision I took, and the number behind it | Decision 5: canonical normalization + swapped-file short-circuit moved `accept.py register` from 11/14 (3 false alarms) to 12/14 (0 false alarms); Decision 9 closed-loop recovery auto-healed swapped `AGR-9075` <-> `AGR-8142` in `agreement_mapping.json` |
+| One thing I got wrong, and what it taught me | Initial loose 50% party-token match let the generic word "performance" match "Phoenix Performance LLC", hiding a swapped file (`AGR-8142`) and causing 3 cascading false alarms; requiring the primary distinctive token fixed all 3 |
 | My chapter in the video | Data Owner chapter |
 
 ### Harshal Patil ([@harshalpatil-IITGN](https://github.com/harshalpatil-IITGN))
@@ -71,7 +71,7 @@ Each member fills the remaining evidence fields in their own block and commits t
 | Field | Entry |
 |---|---|
 | Role | Retrieval Owner (R3) |
-| Pull requests I wrote | |
+| Pull requests I wrote | [#2](https://github.com/harshalpatil-IITGN/C2_build4/pull/2) (R3 thin retrieval) |
 | Pull requests I reviewed | |
 | Decision records I own, in `docs/decisions/` | 2, 6, 10 |
 | One decision I took, and the number behind it | |
@@ -96,7 +96,7 @@ Each member fills the remaining evidence fields in their own block and commits t
 |---|---|
 | Role | Flow and Safety Owner (R6, R7, R8) |
 | Pull requests I wrote | |
-| Pull requests I reviewed | |
+| Pull requests I reviewed | #2 (R3 Chroma indexing, agreement retrieval, and thin answer runner) |
 | Decision records I own, in `docs/decisions/` | 4, 8, 12 |
 | One decision I took, and the number behind it | |
 | One thing I got wrong, and what it taught me | |

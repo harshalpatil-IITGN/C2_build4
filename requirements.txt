@@ -4,7 +4,8 @@ langgraph
 langchain
 langchain-openai
 langchain-chroma
-chromadb
+chromadb==1.5.9
+openai>=1.0
 rank-bm25
 spacy
 pandas
