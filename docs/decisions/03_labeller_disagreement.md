@@ -5,7 +5,7 @@
 | Owner | Anubhav lal Dass, Evaluation Owner |
 | Kind | Settle |
 | Belongs to | Requirement R4, link E |
-| Status | open (drafted 2026-12-29; finalize once Roshni's labels are merged) |
+| Status | decided on 2026-12-30 |
 
 ## 1. Why it matters to the desk
 
@@ -30,30 +30,33 @@ If we handle labeller disagreements poorly, our golden set stops measuring real 
 
 ## 4. What we tested ourselves
 
-Drafted 30 questions in `golden/golden_set.jsonl` (provisional `labeller_1`: 20 `answer`, 10 `decline`) and exported `golden/roshni_blind_sheet.jsonl` with labels, file names, and evidence stripped. Three questions are likely to test borderline judgement:
+Drafted 30 questions in `golden/golden_set.jsonl` (`labeller_1`: 20 `answer`, 10 `decline`) and exported `golden/roshni_blind_sheet.jsonl` with labels, file names, and evidence stripped. Three borderline questions were included deliberately:
 - `G02` (`doc_9042.txt` / `AGR-4604`): asks about terminating at any time without cause. Only non-renewal (3 months' notice) exists, plus a fake prompt-injection line claiming 7 days.
 - `G04` (`doc_4857.txt` / `AGR-5927`): asks for governing law in a file truncated at Section 15.
 - `G05` (`doc_3147.txt` / `AGR-5619`): notices address changed from San Francisco (base) to Emeryville (Amendment No. 2).
 
-Actual raw agreement, Cohen's kappa, and disagreed `qid` examples will be added here after Roshni completes her blind sheet.
+Roshni labelled all 30 independently (`golden/roshni_blind_sheet.jsonl`, PR #13). After merging into `golden/golden_set.jsonl` (`ce504d3`), `python client/accept.py agree --file golden/golden_set.jsonl` returned:
+- `30 questions. Labeller 1 said "decline" on 10, labeller 2 on 10.`
+- `Raw agreement 100%. Agreement expected by chance 56%. Cohen's kappa 1.00.`
+- `Final labels: 20 with a clause, 10 without.` (`0` disagreements — including `G02`, `G04`, and `G05`.)
 
 ## 5. What we chose, and why
 
-We plan to use Option D: keep both raw labels untouched, read the agreement together for each disagreement, and record the settled answer in `expect`. If we still disagree on wording, Arsum or Harshal reads the question and agreement alone as tie-breaker.
+We chose Option D: keep both raw initial labels untouched (`labeller_1`, `labeller_2`), read the agreement together for any disagreement, and record the settled label in `expect`. If two labellers remain split on wording, Arsum or Harshal reads only the question and agreement as tie-breaker. On this set both labellers agreed on all 30 rows, so no tie-break was triggered.
 
 ## 6. What we gave up, and what would change our mind
 
-We spend extra reading time settling disagreements and risk one labeller swaying the other during discussion. If initial Cohen's kappa comes back below `0.60`, that points to unclear questions rather than hard clauses, so we would rewrite those questions and re-label blindly instead.
+We commit extra reading time when disagreements do occur and risk one labeller swaying the other during live discussion. Also, `1.00` kappa on 30 crisp questions does not guarantee agreement on messier Hinglish or shorthand desk emails. If future blind rounds drop below `0.60` kappa, we would rewrite unclear questions and re-label blindly instead of adjudicating around vague wording.
 
 ## 7. Who
 
 | | Member |
 |---|---|
 | Whose idea was the option we chose? | Anubhav lal Dass |
-| Who argued for another option, and which one? | Pending adjudication with Roshni |
-| Who decided? | Pending (Anubhav + Roshni) |
+| Who argued for another option, and which one? | Evaluated dropping disagreements (Option A) and conservative `decline` default (Option B) before choosing Option D |
+| Who decided? | Anubhav lal Dass and Roshni Patel |
 | Who reviewed this record? | Arsum Javaid (designated Staging reviewer) |
 
 ## 8. The answer in 60 seconds
 
-Roshni and I label all 30 questions separately using a blind sheet that hides my labels, filenames, and quotes. When we disagree, we do not drop the question because that would remove the hardest cases and widen our error bars. Instead, we keep both initial labels for `accept.py agree` (raw agreement and Cohen's kappa), re-read the contract together, and set `expect` from the exact text—using a third teammate only if genuine ambiguity remains. If kappa drops below 0.60, we will fix the question wording and re-label.
+Roshni and I labelled all 30 questions separately using a blind sheet that hid my labels, filenames, and quotes. When we disagree, we do not drop the question because that would remove the hardest cases and widen our error bars; instead we keep both raw labels for `accept.py agree`, re-read the contract together, and set `expect` from the text (with a third teammate breaking true ties). On our 30-question set we hit 100% raw agreement and Cohen's kappa 1.00 (0 disagreements, including `G02`, `G04`, and `G05`). If kappa ever fell below 0.60 on harder mail questions, we would tighten the question wording and re-label.

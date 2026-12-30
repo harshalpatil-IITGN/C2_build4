@@ -83,11 +83,11 @@ Each member fills the remaining evidence fields in their own block and commits t
 | Field | Entry |
 |---|---|
 | Role | Evaluation Owner (R4, R5) |
-| Pull requests I wrote | |
-| Pull requests I reviewed | |
+| Pull requests I wrote | #5 (golden set draft, blind sheet, `src/eval_check.py`, `docs/EVAL_LOG.md`, Decisions 3 & 7 drafts), #15 (merged Roshni blind labels, Day 2 cross-checks); Day 3 PR (flow rows, `kappa=1.00`, Decisions 3/7/11 finalized) |
+| Pull requests I reviewed | #7 (`src/mask.py`, `docs/DATA_RULES.md`, Decision 4 draft), #13 (`src/flow.py`, `src/verify.py`, `docs/graph.png`, blind labels, Decisions 4/8/12) |
 | Decision records I own, in `docs/decisions/` | 3, 7, 11 |
-| One decision I took, and the number behind it | |
-| One thing I got wrong, and what it taught me | |
+| One decision I took, and the number behind it | Decision 7: paired flips + exact McNemar test rejected `thin_k2` (`-3.3 +/- 5.7 pp`, `p=1.0000`) and `bm25_tok_r1` (`2/10` false clauses on `G24`), while tracking `bm25_tok_strict_r1` at `17/20` right, `1/10` false (`+23.3 +/- 11.2 pp` vs `thin`, `p=0.0923`); Decision 3 hit 100% raw / kappa `1.00` on blind labels |
+| One thing I got wrong, and what it taught me | Early draft had straight apostrophes in `G23` (`doc_3322.txt` cp1252 uses curly `’`) and placeholder IDs; checking directly against Arsum's `data/clean/contracts/` and `agreement_mapping.json` fixed both (`0` exact substring misses) |
 | My chapter in the video | Evaluation Owner chapter |
 
 ### Roshni Patel ([@RoshniPatel24](https://github.com/RoshniPatel24))
