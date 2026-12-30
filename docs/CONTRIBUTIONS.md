@@ -83,11 +83,11 @@ Each member fills the remaining evidence fields in their own block and commits t
 | Field | Entry |
 |---|---|
 | Role | Evaluation Owner (R4, R5) |
-| Pull requests I wrote | |
+| Pull requests I wrote | #5 (golden set draft, blind sheet, `src/eval_check.py`, `docs/EVAL_LOG.md`, Decisions 3 & 7 drafts) |
 | Pull requests I reviewed | |
 | Decision records I own, in `docs/decisions/` | 3, 7, 11 |
 | One decision I took, and the number behind it | |
-| One thing I got wrong, and what it taught me | |
+| One thing I got wrong, and what it taught me | Early draft had straight apostrophes in `G23` (`doc_3322.txt` cp1252 uses curly `’`) and placeholder IDs; checking directly against Arsum's `data/clean/contracts/` and `agreement_mapping.json` fixed both (`0` exact substring misses) |
 | My chapter in the video | Evaluation Owner chapter |
 
 ### Roshni Patel ([@RoshniPatel24](https://github.com/RoshniPatel24))

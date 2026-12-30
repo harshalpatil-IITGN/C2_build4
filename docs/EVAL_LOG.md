@@ -65,15 +65,40 @@ The runs measure the mixed development set, with no separate party-name test.
 - Labellers' raw agreement and Cohen's kappa (`client/accept.py agree`): pending Roshni's independent `labeller_2` labels.
 - Disagreements and how each was settled: pending joint adjudication.
 
-## Register check evidence (paired with Arsum, R2)
+## Day 2 integration checks (`3dea0c4`, no LLM calls)
 
-Ran on `Staging` commit `8104fac`:
+**Independent cross-check of Harshal's 4 development runs (`src/eval_check.py compare` + `accept.py check`):**
+
+- `accept.py check` on `thin`, `bm25`, `hybrid`, `thin_k2`: `0` missing quotes on all 4 runs (`14/14`, `15/15`, `14/14`, `11/11`).
+- `bm25` vs `thin`: `11/20 -> 14/20` right, `2/10 -> 1/10` false, flips `+7` (`G04, G07, G09, G16, G20, G24, G29`) / `-3` (`G02, G15, G22`), `+13.3 pp ± 10.3 pp`, McNemar `p=0.3438`.
+- `hybrid` vs `thin`: `11/20 -> 12/20` right, `2/10 -> 1/10` false, flips `+3` (`G04, G16, G24`) / `-1` (`G02`), `+6.7 pp ± 6.6 pp`, McNemar `p=0.6250`.
+- `thin_k2` vs `thin`: `11/20 -> 9/20` right, `2/10 -> 1/10` false, flips `+1` (`G24`) / `-2` (`G03, G22`), `-3.3 pp ± 5.7 pp`, McNemar `p=1.0000`.
+- Note: `bm25` and `hybrid` both fixed `G04` (truncated file) and `G24` (absent clause) but regressed on `G02` (prompt-injected `doc_9042.txt` where only non-renewal exists).
+
+**Register check (R2, rebuilt after PR #4):**
 
 ```
+python src/ingest.py
+python src/register_check.py
 python client/accept.py register --file results/register_check.csv
 Register check: 12 rows flagged.
 Contradictions found: 12 of 14 (at least 10). False alarms: 0 (at most 5). PASS
 ```
+
+`data/clean/agreement_mapping.json` auto-recovers swapped links (`AGR-9075` -> `doc_9159.txt`, `AGR-8142` -> `doc_3617.txt`) and keeps `AGR-5905` mapped to `None`. Golden-set alignment after rebuild: `map_mismatch=0`, `exact_miss=0`.
+
+**Masking check (R8, Roshni's PR #7 `src/mask.py` tested locally via `accept.py pii`, no PII printed):**
+
+| Input tested | Emails | Phone/account | Staff names | Result |
+|---|---:|---:|---:|---|
+| 30 golden questions (`mask(q) == q`) | 0 | 0 | 0 | PASS (0/30 altered) |
+| `doc_6592.txt` (internal circular) | — | — | — | PASS (hard-blocked `""`) |
+| `register/` CSV (lines and full file) | 0 | 0 | 0 | PASS |
+| `finance/` ledger CSV (lines) | 0 | 0 | 0 | PASS |
+| `mail/` (8 desk mails) | 0 | 0 | 3 | **FAIL** |
+| `HANDOVER_NOTE.txt` | 0 | 0 | 1 | **FAIL** |
+
+Finding for Flow & Safety Owner: `src/mask.py` catches all emails, phone/account numbers, register/ledger rows, and the circular without touching any golden question, but still lets 4 bare staff names through (3 in `mail/`, 1 in `HANDOVER_NOTE.txt`) before hosted mail/note calls.
 
 ## Why the previous vendor's 94 percent cannot be compared with our numbers
 
