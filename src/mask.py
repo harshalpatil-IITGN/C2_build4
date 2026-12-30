@@ -45,6 +45,13 @@ CONTEXT_NAME_RE = re.compile(
     r"|(?:Regards|Warm[ \t]+regards|Best[ \t]+regards|Kind[ \t]+regards|Best|Thanks|Thank[ \t]+you|Cheers|Sincerely)[,!\-][ \t]*\r?\n?[ \t]*)"
     r"([A-Z][a-z]{1,20}(?:[ \t]+[A-Z][a-z]{1,20}){1,2})"
 )
+SIG_PIPE_RE = re.compile(
+    r"(?m)^[ \t]*([A-Z][a-z]{1,20}(?:[ \t]+[A-Z][a-z]{1,20}){1,2})([ \t]*\|)"
+)
+SIG_BLOCK_RE = re.compile(
+    r"(?m)^[ \t]*([A-Z][a-z]{1,20}(?:[ \t]+[A-Z][a-z]{1,20}){1,2})"
+    r"([ \t]*\r?\n(?:[^\r\n]{1,60}\r?\n)?[ \t]*(?:(?:M|Mob|Mobile|Tel|Phone|Ph|Cell|E|Email)[ \t]*:[ \t]*)?(?:\[PHONE\]|\[EMAIL\]))"
+)
 
 SKIP_WORDS = {
     "desk", "team", "legal", "operations", "department", "dept", "support",
@@ -146,6 +153,13 @@ def _replace_context_name(match):
     return f"{prefix}[NAME]"
 
 
+def _replace_sig_name(match):
+    name, suffix = match.group(1), match.group(2)
+    if any(tok.lower() in SKIP_WORDS for tok in name.split()):
+        return match.group(0)
+    return f"[NAME]{suffix}"
+
+
 def mask(text):
     """Mask PII in text before sending to a model. Return '' for blocked inputs."""
     if not isinstance(text, str) or not text.strip():
@@ -162,4 +176,6 @@ def mask(text):
         text = known.sub("[NAME]", text)
     text = HONORIFIC_RE.sub("[NAME]", text)
     text = CONTEXT_NAME_RE.sub(_replace_context_name, text)
+    text = SIG_PIPE_RE.sub(_replace_sig_name, text)
+    text = SIG_BLOCK_RE.sub(_replace_sig_name, text)
     return text
