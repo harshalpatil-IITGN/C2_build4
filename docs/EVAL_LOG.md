@@ -15,6 +15,10 @@ Rules:
 | 2 | 2026-12-30 | bm25 | BM25 | 1 | 14/20 (70% +/- 10.2 pp) | 1/10 (10% +/- 9.5 pp) | 15/15 | 1294.0 | [bm25](../results/golden/development/bm25.json) | Candidate, +13.3 +/- 10.3 pp paired, fewer false clauses | 986d60f |
 | 3 | 2026-12-30 | hybrid | RRF with BM25 | 1 | 12/20 (60% +/- 11.0 pp) | 1/10 (10% +/- 9.5 pp) | 14/14 | 1323.6 | [hybrid](../results/golden/development/hybrid.json) | +6.7 +/- 6.6 pp paired, smaller gain than BM25 | 986d60f |
 | 4 | 2026-12-30 | thin_k2 | k=2 | 1 | 9/20 (45% +/- 11.1 pp) | 1/10 (10% +/- 9.5 pp) | 11/11 | 735.9 | [thin_k2](../results/golden/development/thin_k2.json) | Revert, -3.3 +/- 5.7 pp paired | 986d60f |
+| 5 | 2026-12-30 | bm25_r0 | LangGraph, raw substring, 0 retries | 2 | 13/20 (65% +/- 10.7 pp) | 1/10 (10% +/- 9.5 pp) | 14/14 | — (28 calls) | [bm25_r0](../results/golden/flow/bm25_r0.json) | Revert vs 2, -3.3 +/- 3.3 pp (`p=1.0000`) | 6aa55ad |
+| 6 | 2026-12-30 | bm25_r1 | raw substring, 1 retry | 5 | 13/20 (65% +/- 10.7 pp) | 1/10 (10% +/- 9.5 pp) | 14/14 | — (35 calls, 7 retries) | [bm25_r1](../results/golden/flow/bm25_r1.json) | Noise, 0.0 +/- 0.0 pp (`p=1.0000`; 0 recovered) | 6aa55ad |
+| 7 | 2026-12-30 | bm25_tok_r1 | word-token exact verifier, 1 retry | 6 | 17/20 (85% +/- 8.0 pp) | 2/10 (20% +/- 12.6 pp) | 19/19 | — (30 calls, 2 retries) | [bm25_tok_r1](../results/golden/flow/bm25_tok_r1.json) | Revert, +10.0 +/- 7.2 pp (`p=0.3750`) but fails false-clause term (`G24`) | 6aa55ad |
+| 8 | 2026-12-30 | bm25_tok_strict_r1 | no-substitution prompt rule | 7 | 17/20 (85% +/- 8.0 pp) | 1/10 (10% +/- 9.5 pp) | 18/18 | — (30 calls, 2 retries) | [bm25_tok_strict_r1](../results/golden/flow/bm25_tok_strict_r1.json) | **Keep candidate** (passes all 3 terms; +10.0 +/- 5.5 pp vs 2, +23.3 +/- 11.2 pp vs 1) | 6aa55ad |
 
 ### Development runs by Harshal
 
@@ -62,8 +66,19 @@ The runs measure the mixed development set, with no separate party-name test.
 - Pack edge cases covered: prompt injection (`doc_9042.txt`), truncation (`doc_4857.txt`), merged amendment (`doc_3147.txt`), kept duplicates (`doc_7080.txt`, `doc_3142.txt`), normalized `FILE_REF`s (`doc_9563.txt`, `doc_9525.txt`), HTML (`doc_5156.txt`), hyphen breaks (`doc_7140.txt`), UTF-16-LE (`doc_8292.txt`), `cp1252` (`doc_3322.txt`), nested `scan_batch_2019.zip` (`doc_3244.txt`, `doc_4468.txt`, `doc_7003.txt`), and register-contradicted agreements (`AGR-8446`, `AGR-3169`).
 - Standard error scale ($\sqrt{p(1-p)/n}$): on `n = 20` answerables at 60%, SE is ±11.0 pp; on `n = 10` declines at 15%, SE is ±11.3 pp; on `n = 30` overall at 60%, SE is ±8.9 pp.
 - Evidence & clash check: `python -m src.eval_check check golden/golden_set.jsonl` passes with 0 bad quotes (checked against `client/quote_index.bin` and Arsum's `data/clean/contracts/`), 0 clashes with `client/frozen_test.jsonl`, and 0 overlaps with `client/sample_questions.jsonl`.
-- Labellers' raw agreement and Cohen's kappa (`client/accept.py agree`): pending Roshni's independent `labeller_2` labels.
-- Disagreements and how each was settled: pending joint adjudication.
+- Labellers' raw agreement and Cohen's kappa (`client/accept.py agree` after merging `golden/roshni_blind_sheet.jsonl` in `ce504d3`): `30 questions. Labeller 1 said "decline" on 10, labeller 2 on 10. Raw agreement 100%. Agreement expected by chance 56%. Cohen's kappa 1.00. Final labels: 20 with a clause, 10 without.`
+- Disagreements and how each was settled: `0` disagreements across `G01`-`G30`. Both `labeller_1` and `labeller_2` are preserved on every row; `expect` is unchanged from the provisional runs, so Rows 1-8 match `golden/golden_set.jsonl`.
+
+## Day 3 verification of Roshni's flow runs (PR #13, no LLM calls)
+
+- `accept.py check` on all 4 `results/golden/flow/*.jsonl` files: `0` missing quotes (`14/14`, `14/14`, `19/19`, `18/18`).
+- `bm25_r0` vs `bm25`: `14/20 -> 13/20` right, `1/10 -> 1/10` false, flips `+0 / -1` (`G07`), `-3.3 pp ± 3.3 pp`, McNemar `p=1.0000`.
+- `bm25_r1` vs `bm25_r0`: `13/20 -> 13/20` right, `1/10 -> 1/10` false, flips `+0 / -0`, `0.0 pp ± 0.0 pp`, McNemar `p=1.0000`.
+- `bm25_tok_r1` vs `bm25_r1`: `13/20 -> 17/20` right, `1/10 -> 2/10` false, flips `+4` (`G01, G07, G13, G23`) / `-1` (`G24`), `+10.0 pp ± 7.2 pp`, McNemar `p=0.3750`.
+- `bm25_tok_strict_r1` vs `bm25_tok_r1`: `17/20 -> 17/20` right, `2/10 -> 1/10` false, flips `+1` (`G24`) / `-0`, `+3.3 pp ± 3.3 pp`, McNemar `p=1.0000`.
+- `bm25_tok_strict_r1` vs `bm25`: `14/20 -> 17/20` right, `1/10 -> 1/10` false, flips `+3` (`G01, G13, G23`) / `-0`, `+10.0 pp ± 5.5 pp`, McNemar `p=0.2500`.
+- `bm25_tok_strict_r1` vs `thin`: `11/20 -> 17/20` right, `2/10 -> 1/10` false, flips `+10` (`G01, G04, G07, G09, G13, G16, G20, G23, G24, G29`) / `-3` (`G02, G15, G22`), `+23.3 pp ± 11.2 pp`, McNemar `p=0.0923`.
+- Remaining misses on `bm25_tok_strict_r1` (re-scored against merged `golden/golden_set.jsonl`): `G02` (`false clause`), `G15`, `G17`, `G22` (`wrongly declined`), `0` `wrong clause`. Per-question token totals are not stored in Roshni's flow JSONs, so call counts from `docs/decisions/08_draft_checks_and_retries.md` are shown instead.
 
 ## Day 2 integration checks (`3dea0c4`, no LLM calls)
 
