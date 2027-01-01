@@ -36,15 +36,15 @@ Decisions 1 to 4 are due with the Day 2 gate, 5 to 8 with the Day 3 gate and 9 t
 | No. | Kind | Decision | Role | Member | Status | Record |
 |---|---|---|---|---|---|---|
 | 1 | Settle | Which files of the pack never reach the index, and by what rule? | Data Owner | Arsum Javaid | decided | docs/decisions/01_excluded_files.md |
-| 2 | Settle | How is an agreement cut into passages: by its clauses, by length, or both? | Retrieval Owner | Harshal Patil | open | [Evidence draft](decisions/02_passage_boundaries.md) |
+| 2 | Settle | How is an agreement cut into passages: by its clauses, by length, or both? | Retrieval Owner | Harshal Patil | decided | [Record](decisions/02_passage_boundaries.md) |
 | 3 | Settle | What happens to a question on which your two labellers disagree? | Evaluation Owner | Anubhav lal Dass | decided | docs/decisions/03_labeller_disagreement.md |
 | 4 | Settle | What does masking look for, in what order, and what would it miss? | Flow and Safety Owner | Roshni Patel | decided | docs/decisions/04_masking_rules.md |
 | 5 | Measure | What tells a real contradiction in the register from one fact written two ways? | Data Owner | Arsum Javaid | decided | docs/decisions/05_register_contradictions.md |
-| 6 | Measure | Keyword search, dense search or both, for agreement numbers and party names? | Retrieval Owner | Harshal Patil | open | [Evidence draft](decisions/06_search_method.md) |
+| 6 | Measure | Keyword search, dense search or both, for agreement numbers and party names? | Retrieval Owner | Harshal Patil | decided | [Record](decisions/06_search_method.md) |
 | 7 | Measure | How large must a change be before you keep it? | Evaluation Owner | Anubhav lal Dass | decided | docs/decisions/07_keep_threshold.md |
 | 8 | Measure | What checks a draft before it leaves, and how many tries does the flow get? | Flow and Safety Owner | Roshni Patel | decided | docs/decisions/08_draft_checks_and_retries.md |
 | 9 | Argue | Some register rows are wrong. How far do you trust the register to pick the file for a question? | Data Owner | Arsum Javaid | decided | docs/decisions/09_register_trust.md |
-| 10 | Argue | How many passages reach the model, in what order, and what score is too weak to send? | Retrieval Owner | Harshal Patil | open | [Evidence draft](decisions/10_passage_selection.md) |
+| 10 | Argue | How many passages reach the model, in what order, and what score is too weak to send? | Retrieval Owner | Harshal Patil | decided | [Record](decisions/10_passage_selection.md) |
 | 11 | Argue | Which questions make a golden set that predicts the desk's test without copying it? | Evaluation Owner | Anubhav lal Dass | decided | docs/decisions/11_golden_set_design.md |
 | 12 | Argue | When does the assistant decline? A wrong decline costs time, a false clause costs trust. | Flow and Safety Owner | Roshni Patel | decided | docs/decisions/12_when_to_decline.md |
 | 13 | Argue | Should a merged two-agreement file (`doc_3147.txt`) be split on disk or kept intact with logical section boundaries? | Data Owner | Arsum Javaid | decided | docs/decisions/13_merged_file_handling.md |
