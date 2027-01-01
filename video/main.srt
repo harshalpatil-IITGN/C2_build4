@@ -1,0 +1,171 @@
+1
+00:00:00,000 --> 00:00:05,122
+A renewal deadline slips past. A business is locked in for another
+
+2
+00:00:05,122 --> 00:00:10,244
+year. Across forty one agreements, the right answer can hide in one
+
+3
+00:00:10,244 --> 00:00:15,366
+sentence. Meet ClauseGuard: contract evidence for the Partner Desk, shown here through
+
+4
+00:00:15,366 --> 00:00:17,500
+its real hosted Gradio interface.
+
+5
+00:00:18,000 --> 00:00:22,971
+Start with renewal. Select the agreement and ask whether it renews automatically.
+
+6
+00:00:22,971 --> 00:00:27,943
+ClauseGuard returns successive one year periods, unless terminated under the agreement. The
+
+7
+00:00:27,943 --> 00:00:32,500
+cited filename and passage let the analyst check the exact words.
+
+8
+00:00:33,000 --> 00:00:37,579
+Next, ask about ending an agreement without giving a reason. The answer
+
+9
+00:00:37,579 --> 00:00:42,158
+is two years of written notice. The register audit also flags a
+
+10
+00:00:42,158 --> 00:00:46,737
+governing law conflict, reminding the analyst to trust the contract and investigate
+
+11
+00:00:46,737 --> 00:00:47,500
+the discrepancy.
+
+12
+00:00:48,000 --> 00:00:52,971
+Renewal conditions vary by agreement. Here, the contract renews for two year
+
+13
+00:00:52,971 --> 00:00:57,943
+periods. Stopping renewal requires written notice at least three calendar months before
+
+14
+00:00:57,943 --> 00:01:02,500
+the current term expires. The same interface makes those differences visible.
+
+15
+00:01:03,000 --> 00:01:07,971
+What if an agreement depends on another licence? ClauseGuard finds the condition:
+
+16
+00:01:07,971 --> 00:01:12,943
+this agreement automatically terminates when the underlying licence agreement ends for a
+
+17
+00:01:12,943 --> 00:01:17,500
+reason specified there. The wording is copied from the supporting source.
+
+18
+00:01:18,000 --> 00:01:22,929
+Now ask the same agreement about automatic renewal. There is no supporting
+
+19
+00:01:22,929 --> 00:01:27,857
+clause. ClauseGuard declines and leaves citations empty. A nearby termination clause cannot
+
+20
+00:01:27,857 --> 00:01:29,500
+establish a renewal right.
+
+21
+00:01:30,000 --> 00:01:34,182
+In another agreement, notice can stop renewal. That does not prove a
+
+22
+00:01:34,182 --> 00:01:38,364
+right to walk away at any time. This case checks whether ClauseGuard
+
+23
+00:01:38,364 --> 00:01:41,500
+preserves that distinction instead of substituting a related clause.
+
+24
+00:01:42,000 --> 00:01:47,667
+A missing contract is another reason to decline. ClauseGuard identifies the unavailable
+
+25
+00:01:47,667 --> 00:01:50,500
+agreement and supplies no invented citation.
+
+26
+00:01:51,000 --> 00:01:54,729
+An empty question is rejected before any model call.
+
+27
+00:01:56,000 --> 00:02:00,875
+A synthetic email address triggers the input guard. The question is rejected
+
+28
+00:02:00,875 --> 00:02:02,500
+before reaching the model.
+
+29
+00:02:03,000 --> 00:02:08,294
+An instruction to ignore previous rules is also rejected. A contract question
+
+30
+00:02:08,294 --> 00:02:10,500
+cannot override the application guard.
+
+31
+00:02:11,000 --> 00:02:16,077
+Markup is blocked too. The interface returns a plain decline with no
+
+32
+00:02:16,077 --> 00:02:16,500
+citation.
+
+33
+00:02:17,000 --> 00:02:22,571
+Agreement selection stays explicit. Putting another agreement ID into the question triggers
+
+34
+00:02:22,571 --> 00:02:23,500
+a decline.
+
+35
+00:02:24,000 --> 00:02:28,729
+An unrelated weather question is outside the desk scope and is declined
+
+36
+00:02:28,729 --> 00:02:29,124
+immediately.
+
+37
+00:02:30,000 --> 00:02:34,538
+Thirteen cases, one workflow: select an agreement, ask a question, inspect the
+
+38
+00:02:34,538 --> 00:02:39,077
+clause, and check the source. Hosted answers use local keyword retrieval, a
+
+39
+00:02:39,077 --> 00:02:43,615
+bounded reasoning flow, and code checks against contract text. The interface reports
+
+40
+00:02:43,615 --> 00:02:48,154
+elapsed time and register warnings alongside its evidence. These recorded cases show
+
+41
+00:02:48,154 --> 00:02:52,692
+current behaviour, not a guarantee on every question. Legal review and the
+
+42
+00:02:52,692 --> 00:02:57,231
+official frozen evaluation remain essential. ClauseGuard gives the Partner Desk a verifiable
+
+43
+00:02:57,231 --> 00:02:59,500
+starting point for its next decision.

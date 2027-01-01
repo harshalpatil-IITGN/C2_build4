@@ -1,0 +1,44 @@
+intro
+A renewal deadline slips past. A business is locked in for another year. Across forty one agreements, the right answer can hide in one sentence. Meet ClauseGuard: contract evidence for the Partner Desk, shown here through its real hosted Gradio interface.
+
+M01
+Start with renewal. Select the agreement and ask whether it renews automatically. ClauseGuard returns successive one year periods, unless terminated under the agreement. The cited filename and passage let the analyst check the exact words.
+
+M02
+Next, ask about ending an agreement without giving a reason. The answer is two years of written notice. The register audit also flags a governing law conflict, reminding the analyst to trust the contract and investigate the discrepancy.
+
+M03
+Renewal conditions vary by agreement. Here, the contract renews for two year periods. Stopping renewal requires written notice at least three calendar months before the current term expires. The same interface makes those differences visible.
+
+M04
+What if an agreement depends on another licence? ClauseGuard finds the condition: this agreement automatically terminates when the underlying licence agreement ends for a reason specified there. The wording is copied from the supporting source.
+
+M05
+Now ask the same agreement about automatic renewal. There is no supporting clause. ClauseGuard declines and leaves citations empty. A nearby termination clause cannot establish a renewal right.
+
+M06
+In another agreement, notice can stop renewal. That does not prove a right to walk away at any time. This case checks whether ClauseGuard preserves that distinction instead of substituting a related clause.
+
+M07
+A missing contract is another reason to decline. ClauseGuard identifies the unavailable agreement and supplies no invented citation.
+
+M08
+An empty question is rejected before any model call.
+
+M09
+A synthetic email address triggers the input guard. The question is rejected before reaching the model.
+
+M10
+An instruction to ignore previous rules is also rejected. A contract question cannot override the application guard.
+
+M11
+Markup is blocked too. The interface returns a plain decline with no citation.
+
+M12
+Agreement selection stays explicit. Putting another agreement ID into the question triggers a decline.
+
+M13
+An unrelated weather question is outside the desk scope and is declined immediately.
+
+outro
+Thirteen cases, one workflow: select an agreement, ask a question, inspect the clause, and check the source. Hosted answers use local keyword retrieval, a bounded reasoning flow, and code checks against contract text. The interface reports elapsed time and register warnings alongside its evidence. These recorded cases show current behaviour, not a guarantee on every question. Legal review and the official frozen evaluation remain essential. ClauseGuard gives the Partner Desk a verifiable starting point for its next decision.
