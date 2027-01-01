@@ -6,16 +6,18 @@ Build 4, Cohort 2, IIT Gandhinagar PG Diploma in AI-ML and Agentic AI Engineerin
 
 ## Where we stand against the client's terms
 
-Frozen-test run at tag `v1-freeze`, commit `<pending v1-freeze commit>`, written by `client/accept.py test`. *(Anubhav to copy exact official frozen-test numbers from `results/final/*.json` right before tagging `v1-freeze`.)*
+Frozen-test run at tag `v1-freeze`, commit `f261a9d`, written by `client/accept.py test` on 2027-01-02 (`results/test_runs.log`). Numbers copied verbatim from `results/final/thin.json` and `results/final/flow.json`.
 
 | System | Quotes found in the cited file, at least 98% | Right clause (of 60), at least 60% | False clause (of 40), at most 15% | Register contradictions found (of 14), at least 10 | Personal data in model calls, none |
 |---|---|---|---|---|---|
-| Thin pipeline (`thin`) | *pending `results/final/thin.json`* | *pending* | *pending* | **12 of 14, 0 false alarms (PASS)** | *pending final `logs/llm_calls.jsonl`* |
-| Final flow (`bm25_tok_strict_r1`) | *pending `results/final/flow.json`* | *pending* | *pending* | **12 of 14, 0 false alarms (PASS)** | *pending final `logs/llm_calls.jsonl`* |
+| Thin pipeline (`thin`) | **48/48 (100% — PASS)** | 31/60 (51.7% ± 6.5 pp — FAIL) | 11/40 (27.5% ± 7.1 pp — FAIL) | **12 of 14, 0 false alarms (PASS)** | **0 leaks across 302 calls (PASS)** |
+| Final flow (`flow`, `bm25` + LangGraph + word-token check, max 1 retry) | **42/42 (100% — PASS)** | 31/60 (51.7% ± 6.5 pp — FAIL) | 7/40 (17.5% ± 6.0 pp — FAIL) | **12 of 14, 0 false alarms (PASS)** | **0 leaks across 302 calls (PASS)** |
 
-*Development benchmark on our 30-question double-labelled golden set (`kappa = 1.00`, `docs/EVAL_LOG.md` Row 8): `bm25_tok_strict_r1` achieves **18/18 (100%)** grounded quotes, **17/20 (85% ± 8.0 pp)** right clause, **1/10 (10% ± 9.5 pp)** false clause, and **0** PII leaks across logged calls — up from **11/20 (55%)** right and **2/10 (20%)** false on the `thin` baseline.*
+*Full 100-question breakdown: `thin` scored `31` right, `6` wrong clause, `23` wrongly declined, `29` correct decline, `11` false clause (`98` embed + `98` chat calls); `flow` scored `31` right, `4` wrong clause, `25` wrongly declined, `33` correct decline, `7` false clause (`0` embed + `106` chat calls) — cutting false clauses by **10.0 pp (`11/40 -> 7/40`)** and wrong clauses (`6 -> 4`) while holding **100% grounded quotes** and **0 PII leaks**.*
 
-**Recommendation:** Pilot ClauseGuard in analyst-assisted mode (with Legal Counsel reviewing flagged quotes and register contradictions) once the official `v1-freeze` frozen-test run confirms false clauses stay at or below the 15% limit.
+*Development benchmark on our 30-question double-labelled golden set (`kappa = 1.00`, `docs/EVAL_LOG.md` Row 8): `bm25_tok_strict_r1` achieved **18/18 (100%)** grounded quotes, **17/20 (85% ± 8.0 pp)** right clause, **1/10 (10% ± 9.5 pp)** false clause, and **0** PII leaks across logged calls — up from **11/20 (55%)** right and **2/10 (20%)** false on `thin`.*
+
+**Recommendation:** Do **not** ship ClauseGuard for autonomous partner replies yet — use it only in analyst-assisted mode for `v1` and prioritize bringing false clauses down from **7/40 (17.5% ± 6.0 pp)** to at or below Counsel's **6/40 (15%)** limit (and lifting right-clause recall from **31/60, 51.7%** above **36/60, 60%**) in `v2-improved`.
 
 ## How to run it
 
