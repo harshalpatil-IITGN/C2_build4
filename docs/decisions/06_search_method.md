@@ -5,7 +5,7 @@
 | Owner | Harshal Patil, Retrieval Owner |
 | Kind | Measure |
 | Belongs to | R3, link C |
-| Status | Open. AI-assisted evidence draft, 30 December 2026. Pending independent labels and owner review. |
+| Status | decided on 2027-01-01 |
 
 ## 1. Why it matters to the desk
 
@@ -29,7 +29,7 @@ An analyst might ask to "walk away" while the contract says "terminate without c
 
 ## 4. What we tested
 
-[Evaluation rows 1–3](../EVAL_LOG.md) use four passages and the same writer at commit 986d60f. The provisional set has 20 answerable and 10 absent-clause questions. All three systems grounded every answer.
+[Evaluation rows 1–3](../EVAL_LOG.md) use four passages and the same writer at commit 986d60f. The development set has 20 answerable and 10 absent-clause questions. All three systems grounded every answer.
 
 | Mode | Right clause ± SE | False clause ± SE | Tokens/question |
 |---|---:|---:|---:|
@@ -37,9 +37,9 @@ An analyst might ask to "walk away" while the contract says "terminate without c
 | BM25 | 70% ± 10.2 pp | 10% ± 9.5 pp | 1,294.0 |
 | Hybrid | 60% ± 11.0 pp | 10% ± 9.5 pp | 1,323.6 |
 
-## 5. Current implementation and evidence
+## 5. What we chose, and why
 
-BM25 is the leading candidate. It gained seven correct outcomes and lost three against dense search, a paired change of +13.3 ± 10.3 percentage points (McNemar p = 0.3438). Dense remains the reference run.
+Select BM25 for the final flow after exact agreement-ID routing and audited file/section selection. On unchanged labels, BM25 gives 14/20 right clauses and 1/10 false clauses, compared with dense 11/20 and 2/10 and hybrid 12/20 and 1/10. Keep the dense thin pipeline as the reproducible baseline and retain optional hybrid for future experiments.
 
 ## 6. Trade-off and revisit condition
 
@@ -47,8 +47,18 @@ The sample combines several question types. Every run used exact ID routing. Rep
 
 ## 7. Who
 
-Harshal proposed the hybrid experiment. Owner to record who advocated each alternative, who decided and who completed review.
+| Field | Member or evidence |
+|---|---|
+| Decision owner | Harshal Patil, finalized at his request on 2027-01-01 |
+| Selected option origin | Retrieval implementation and AI discussions linked above |
+| Alternative advocate | No named dissent is recorded |
+| Reviewer | Roshni Patel requested on this PR; review pending |
 
-## 8. Owner's 60-second explanation
+## 8. Explanation to prepare for the viva
 
-Harshal to explain the seven gains and three losses, the small sample and how a party-name query could change the choice.
+BM25 gained seven correct outcomes and lost three versus dense, a paired gain of 13.3 +/- 10.3 percentage points. It also skips query embedding cost. These 30 cases do not establish statistical significance or standalone party-name resolution; new paraphrase and party-name cases could favor hybrid.
+
+AI assistance is disclosed in ai/day5_harshal_decisions_and_readiness.md.
+Harshal should explain the choice and its limitations unaided. The 30 development
+labels are now independently agreed (raw agreement 100%, kappa 1.00); the expected
+labels did not change. Official frozen-test performance remains pending.

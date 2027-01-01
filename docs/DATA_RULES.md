@@ -18,10 +18,11 @@ Counsel's rule in the handover: names, phone numbers, and bank details of the de
 2. **Emails:** standard address pattern -> `[EMAIL]`.
 3. **Bank/payment codes:** IFSC (`[A-Z]{4}0[A-Z0-9]{6}`), IBAN, and labeled `account`, `ifsc`, `iban`, `swift`, `bic`, `routing`, `beneficiary`, `payment ref`, `utr`, `card` values (requiring a digit, or 8-11 uppercase chars for SWIFT/BIC) -> `[BANK_DETAIL]`.
 4. **Digit runs (10+ digits):** catches phone numbers (10 digits, leading `+`, or `(area)`) as `[PHONE]` and longer account/payment runs (11+ digits) as `[ACCOUNT]`. Dates (`2026-12-29`), agreement IDs (`AGR-4169`), and comma-formatted sums (`$5,000,000.00`) are left alone.
-5. **Known staff names:** when `handover/partner_desk_handover.zip` exists locally, `src/mask.py` reads `OWNER` and `ENTERED_BY` in memory (never written to disk or committed) and masks multi-word matches as `[NAME]`.
+5. **Known staff names:** when `handover/partner_desk_handover.zip` exists locally, `src/mask.py` reads `OWNER` and `ENTERED_BY` in memory (never written to disk or committed) and masks multi-word matches as `[NAME]`. In this pack, `OWNER` yields 4 multi-word names; `ENTERED_BY` holds 3 single-word entries, which are skipped to avoid masking ordinary single words.
 6. **Contextual names:** honorifics (`Mr./Ms./Dr. ...`) and labeled headers/sign-offs (`From:`, `To:`, `Contact:`, `Regards,`, `Thanks,`) followed by capitalized 2-3 word names, skipping common corporate/contract phrases -> `[NAME]`.
+7. **Email signature lines:** line-start capitalized 2-3 word names followed by `|` (title/contact separator) or by a `[PHONE]`/`[EMAIL]` contact line (directly below or after one title line), skipping `SKIP_WORDS` -> `[NAME]`. Runs after phone/email masking and also works in CI without the zip.
 
-What it misses: bare two-word names not present in `OWNER`/`ENTERED_BY` and without a greeting, header, or honorific (for example, partner contacts mentioned only inside `mail/`). We will test real logs with `accept.py pii` on Day 2 before deciding if a second pass is needed.
+Measured on the handover pack (counts only, zero PII printed): `0/30` golden questions altered, `0/40` clean contracts altered by signature rules, `doc_6592.txt` hard-blocked, and `client/accept.py pii` passed on all 40 clean contracts, `mail/` (8 files), `HANDOVER_NOTE.txt`, register CSV (raw and 42 rows), and ledger CSV (raw and 309 rows). What it still misses: an arbitrary bare two-word name mid-sentence with no `OWNER` entry, honorific, header/greeting, or signature block.
 
 ## How we prove it
 
