@@ -71,11 +71,11 @@ Each member fills the remaining evidence fields in their own block and commits t
 | Field | Entry |
 |---|---|
 | Role | Retrieval Owner (R3) |
-| Pull requests I wrote | [#2](https://github.com/harshalpatil-IITGN/C2_build4/pull/2) (R3 thin retrieval) |
-| Pull requests I reviewed | |
+| Pull requests I wrote | [#2](https://github.com/harshalpatil-IITGN/C2_build4/pull/2) (R3 Chroma indexing, agreement-scoped retrieval & thin runner), #9 (BM25/hybrid evaluation, `thin_k2` ablation, passage coverage audit & Decisions 2/6/10 drafts), #27 (local Gradio Partner Desk UI & manual review guide), #30 (finalized Decisions 2, 6, 10 & `docs/FREEZE_READINESS.md`) |
+| Pull requests I reviewed | #1, #3, #4, #20, #28 (Arsum's Data Owner PRs into `Staging`) |
 | Decision records I own, in `docs/decisions/` | 2, 6, 10 |
-| One decision I took, and the number behind it | |
-| One thing I got wrong, and what it taught me | |
+| One decision I took, and the number behind it | Decision 6 & Decision 2: moving from dense baseline `thin` (11/20 right, 2/10 false) to pure local BM25 (14/20 right, 1/10 false) with 220-word / 40-word overlap passages (20/20 quote coverage vs 17/20 at zero overlap) beat hybrid fusion (12/20) with zero query-embedding API cost |
+| One thing I got wrong, and what it taught me | Testing `k=2` (`thin_k2`) to cut prompt tokens dropped right clauses from 11/20 to 9/20 (-3.3 +/- 5.7 pp, reverted) because legal exceptions often rank 3rd or 4th, and zero-overlap `220/0` windows split 3 of 20 golden quotes; keeping `k=4` and 40-word overlap restored 20/20 passage coverage |
 | My chapter in the video | Retrieval Owner chapter |
 
 ### Anubhav lal Dass ([@AnubhavLD](https://github.com/AnubhavLD))
