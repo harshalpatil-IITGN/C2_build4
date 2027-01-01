@@ -18,3 +18,9 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 .DS_Store
+
+#docs
+docs/THREE_DAY_WORK_DISTRIBUTION_BRANCH_FLOW.pdf
+
+#tmp
+tmp/
