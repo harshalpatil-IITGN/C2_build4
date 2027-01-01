@@ -138,3 +138,15 @@ Leave blank until `v1-freeze`. Run `python client/accept.py test` once for `thin
 | System | Commit | Right clause (of 60) | False clause (of 40) | Quotes found | Terms passed |
 |---|---|---|---|---|---|
 | | | | | | |
+
+
+## Official frozen-test runs (v1-freeze, 100 unseen questions)
+
+Executed once per system at commit `f261a9d` on 2027-01-02 (`results/test_runs.log`, never tuned against frozen labels). All `302` outbound model calls in `logs/llm_calls.jsonl` (`98` embed + `98` `thin` chat + `106` `flow` chat) passed `client/accept.py pii` with `0` emails, `0` phone/account/payment numbers, and `0` desk staff names. Both prediction files passed `client/accept.py check` with `0` missing quotes.
+
+| System | Date (IST) | Config | Grounded quotes (>= 98%) | Right clause (of 60, >= 60%) +/- SE | False clause (of 40, <= 15%) +/- SE | Breakdown (right / wrong / wrongly declined / correct decline / false) | Calls logged | Result file | Commit |
+|---|---|---|---|---|---|---|---|---|---|
+| `thin` | 2027-01-02 00:33 | Dense Chroma, `k=4`, `temp=0`, `top_p=1` | **48/48 (100% PASS)** | 31/60 (51.7% +/- 6.5 pp) | 11/40 (27.5% +/- 7.1 pp) | 31 / 6 / 23 / 29 / 11 | 98 embed + 98 chat | [thin.json](../results/final/thin.json) | `f261a9d` |
+| `flow` | 2027-01-02 00:39 | Pure local `bm25`, 6-node LangGraph, word-token verifier, strict prompt, `max_retries=1` | **42/42 (100% PASS)** | 31/60 (51.7% +/- 6.5 pp) | 7/40 (17.5% +/- 6.0 pp) | 31 / 4 / 25 / 33 / 7 | 0 embed + 106 chat | [flow.json](../results/final/flow.json) | `f261a9d` |
+
+**Honest takeaway for `v1-freeze` -> `v2-improved`:** Three of five client terms pass outright (**100% grounded quotes**, **12/14 register contradictions with 0 false alarms**, and **0 PII leaks** across 302 calls). Compared with `thin`, `flow` eliminated query-embedding calls (`98 -> 0`), cut false clauses by **10.0 pp (`11/40 -> 7/40`, just 1 question above the `<= 6/40` ceiling)**, and cut wrong clauses (`6 -> 4`), while right-clause recall stayed at **31/60 (`51.7% +/- 6.5 pp`)** vs the `36/60` (`60%`) target — demonstrating why small 30-question golden sets carry wide uncertainty and giving clear, measurable targets for `v2-improved` after presentation feedback.
