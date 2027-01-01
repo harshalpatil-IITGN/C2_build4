@@ -5,7 +5,7 @@
 | Owner | Harshal Patil, Retrieval Owner |
 | Kind | Argue |
 | Belongs to | R3, link C. Handoff to Roshni for decisions 8 and 12. |
-| Status | Open. AI-assisted evidence draft, 30 December 2026. Pending owner review and decline calibration. |
+| Status | decided on 2027-01-01 |
 
 ## 1. Why it matters to the desk
 
@@ -32,9 +32,9 @@ A missing exception can change an exit deadline. Extra passages cost tokens and 
 
 The [BM25 audit](../../results/golden/retrieval_audit.json) found complete evidence for 13/20 at two, 18/20 at four, and 19/20 at both six and ten. At four, the writer selected the correct clause on 14/20.
 
-## 5. Current implementation and evidence
+## 5. What we chose, and why
 
-The starting limit is four passages. Dense ranks smaller cosine distances first, BM25 ranks positive scores highest first, and hybrid ranks larger fusion scores first. Missing IDs, blocked questions and empty results decline before chat.
+Send at most four passages in descending positive BM25 score within the selected agreement section. A BM25 score of zero or less is too weak to send; missing mappings, empty masked questions and empty retrieval decline before chat. Apply the final flow verifier and strict no-substitution prompt because a positive score alone does not establish an answer.
 
 ## 6. Trade-off and revisit condition
 
@@ -42,8 +42,18 @@ The positive BM25 filter still admitted one false answer. Dense and hybrid lack 
 
 ## 7. Who
 
-Harshal owns passage selection. Roshni owns the final decline path. Owner to record alternatives discussed, who decided and who completed review.
+| Field | Member or evidence |
+|---|---|
+| Decision owner | Harshal Patil, finalized at his request on 2027-01-01 |
+| Selected option origin | Retrieval implementation and AI discussions linked above |
+| Alternative advocate | No named dissent is recorded |
+| Reviewer | Roshni Patel requested on this PR; review pending |
 
-## 8. Owner's 60-second explanation
+## 8. Explanation to prepare for the viva
 
-Harshal to explain where the four misses occurred between retrieval and selection, and what evidence would justify sending two extra passages.
+Four BM25 hits contain complete evidence on 18/20 cases versus 13/20 at two and 19/20 at six. The dense two-hit experiment reduced tokens but lost right answers. Four balances evidence coverage and context cost; six needs an end-to-end comparison before adoption. No stronger calibrated score cutoff is claimed.
+
+AI assistance is disclosed in ai/day5_harshal_decisions_and_readiness.md.
+Harshal should explain the choice and its limitations unaided. The 30 development
+labels are now independently agreed (raw agreement 100%, kappa 1.00); the expected
+labels did not change. Official frozen-test performance remains pending.
